@@ -405,7 +405,11 @@
             isRight: false,
             throttle: 0,
             brake: 0,
-            steer: 0
+            steer: 0,
+            prevSpeedMs: 0,
+            lastSpeedTime: 0,
+            targetThrottle: 0,
+            targetBrake: 0
         };
 
         const toBool = (v) => {
@@ -1082,12 +1086,17 @@
                     if (ov) { ov.style.opacity = '0'; ov.classList.add('hidden'); }
                 }
             } else {
-                // Telemetri murni dari tombol keyboard (W, S/Spasi, A, D)
-                const targetThr = (state.isGas && state.engine) ? 1 : 0;
-                const targetBrk = state.isBrake ? 1 : 0;
+                // Mode Preview (keyboard) vs Mode FiveM (otomatis dari setSpeed)
+                const targetThr = state.externalMode
+                    ? state.targetThrottle
+                    : ((state.isGas && state.engine) ? 1 : 0);
+                const targetBrk = state.externalMode
+                    ? state.targetBrake
+                    : (state.isBrake ? 1 : 0);
                 const targetSteer = state.isRight ? 1 : (state.isLeft ? -1 : 0);
-                state.throttle += (targetThr - state.throttle) * 0.28;
-                state.brake += (targetBrk - state.brake) * 0.32;
+
+                state.throttle += (targetThr - state.throttle) * (state.externalMode ? 0.18 : 0.28);
+                state.brake += (targetBrk - state.brake) * (state.externalMode ? 0.22 : 0.32);
                 state.steer += (targetSteer - state.steer) * 0.32;
 
                 // Hanya jalankan fisika lokal jika belum ada data dari server FiveM
@@ -1164,9 +1173,9 @@
             requestAnimationFrame(loop);
         }
 
-        // --- Keyboard Listener Tunggal (W, A, S, D, Spasi, F5) ---
+        // --- Keyboard Listener Tunggal (W, A, S, D, Spasi, F5 / M) ---
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'F5') { e.preventDefault(); toggleCursorMode(); return; }
+            if (e.key === 'F5' || e.key.toLowerCase() === 'm') { e.preventDefault(); toggleCursorMode(); return; }
             const k = e.key.toLowerCase();
             if (k === 'w' || e.key === 'ArrowUp') state.isGas = true;
             if (k === 's' || e.key === 'ArrowDown' || e.code === 'Space') state.isBrake = true;
@@ -1193,7 +1202,35 @@
 
         window.setSpeed = function(speedMs) {
             state.externalMode = true;
+            const now = performance.now();
             const rawMs = Math.abs(Number(speedMs) || 0);
+
+            // Hitung akselerasi/deselerasi halus (dengan low-pass filter agar grafik tidak acak)
+            if (state.lastSpeedTime > 0) {
+                const dt = (now - state.lastSpeedTime) / 1000;
+                if (dt >= 0.08) {
+                    const accel = (rawMs - state.prevSpeedMs) / dt; // m/s^2
+                    if (accel > 0.6) {
+                        // Akselerasi (gas) - tanpa batasan, langsung mentok atas
+                        state.targetThrottle = 1;
+                        state.targetBrake = 0;
+                    } else if (accel < -0.6) {
+                        // Deselerasi (rem) - tanpa batasan, langsung mentok atas
+                        state.targetBrake = 1;
+                        state.targetThrottle = 0;
+                    } else {
+                        // Stabil / cruising
+                        state.targetThrottle = rawMs > 1 ? 1 : 0;
+                        state.targetBrake = 0;
+                    }
+                    state.prevSpeedMs = rawMs;
+                    state.lastSpeedTime = now;
+                }
+            } else {
+                state.prevSpeedMs = rawMs;
+                state.lastSpeedTime = now;
+            }
+
             state.speedMs = rawMs;
             const sc = SCALES[state.speedMode] || SCALES[0];
             state.speed = rawMs * sc.factor;
