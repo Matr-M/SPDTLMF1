@@ -479,6 +479,8 @@
             belt: false,
             light: true,
             engine: true,
+            externalMode: false,
+            lastEngineState: true,
             isBooting: false,
             bootStart: 0,
             isGas: false,
@@ -1497,10 +1499,12 @@
 
                 if (t >= 1) {
                     state.isBooting = false;
-                    state.speed = 0;
-                    state.rpm = 0.12;
-                    state.throttle = 0;
-                    state.brake = 0;
+                    if (!state.externalMode) {
+                        state.speed = 0;
+                        state.rpm = 0.12;
+                        state.throttle = 0;
+                        state.brake = 0;
+                    }
                     const hud = document.getElementById('hud-f1');
                     const overlay = document.getElementById('f1-boot-overlay');
                     const welcomeContent = document.getElementById('f1-welcome-content');
@@ -1511,6 +1515,8 @@
                         overlay.classList.add('hidden');
                     }
                 }
+            } else if (state.externalMode) {
+                // Mode FiveM NUI: biarkan speed, rpm, gear, throttle, brake, steer murni dari server
             } else if (state.isAuto) {
                 state.speed += state.autoDir * 2.1;
                 state.throttle = state.autoDir > 0 ? 1 : 0;
@@ -1536,7 +1542,7 @@
                 }
             }
 
-            if (!state.isBooting) calculateGearAndRpm();
+            if (!state.isBooting && !state.externalMode) calculateGearAndRpm();
             updateUI();
 
             if (!state.isBooting && state.engine && !state.belt) {
@@ -1615,25 +1621,49 @@
 
         window.addEventListener('message', (event) => {
             const data = event.data;
-            if (data.type === 'updateHud') {
-                state.speed = data.speed || 0;
-                state.rpm = data.rpm || 0;
-                state.gear = data.gear || 'N';
-                state.fuel = data.fuel !== undefined ? data.fuel : 100;
-                state.belt = data.belt || false;
-                state.light = data.light || false;
-                state.engine = data.engine !== undefined ? data.engine : true;
-                if (data.throttle !== undefined) state.throttle = data.throttle;
-                if (data.brake !== undefined) state.brake = data.brake;
-                if (data.steer !== undefined) state.steer = data.steer;
+            if (!data || typeof data !== 'object') return;
+
+            const isHudMessage = data.type === 'updateHud'
+                || data.speed !== undefined
+                || data.rpm !== undefined
+                || data.engine !== undefined;
+
+            if (isHudMessage) {
+                state.externalMode = true;
+
+                if (data.engine !== undefined) {
+                    const nextEngine = Boolean(data.engine);
+                    if (nextEngine !== state.lastEngineState) {
+                        state.engine = nextEngine;
+                        state.lastEngineState = nextEngine;
+                        if (nextEngine) triggerBootSequence();
+                        else triggerShutdownSequence();
+                    } else {
+                        state.engine = nextEngine;
+                    }
+                }
+
+                if (data.speed !== undefined) state.speed = Number(data.speed) || 0;
+                if (data.rpm !== undefined) state.rpm = Math.max(0, Math.min(1, Number(data.rpm) || 0));
+                if (data.gear !== undefined) state.gear = data.gear === 0 ? 'R' : String(data.gear);
+                if (data.fuel !== undefined) state.fuel = Math.round(Number(data.fuel));
+                if (data.belt !== undefined) {
+                    const nextBelt = Boolean(data.belt);
+                    if (nextBelt !== state.belt) playBeltSound(nextBelt);
+                    state.belt = nextBelt;
+                }
+                if (data.light !== undefined) state.light = Boolean(data.light);
+                if (data.throttle !== undefined) state.throttle = Math.max(0, Math.min(1, Number(data.throttle) || 0));
+                if (data.brake !== undefined) state.brake = Math.max(0, Math.min(1, Number(data.brake) || 0));
+                if (data.steer !== undefined) state.steer = Math.max(-1, Math.min(1, Number(data.steer) || 0));
 
                 if (data.heading !== undefined) {
                     trackState.useExternalHeading = true;
-                    trackState.externalHeadingDeg = data.heading;
+                    trackState.externalHeadingDeg = Number(data.heading) || 0;
                 }
 
                 if (data.health !== undefined) {
-                    const newHp = Math.max(0, Math.min(100, data.health));
+                    const newHp = Math.max(0, Math.min(100, Number(data.health)));
                     const drop = trackState.lastHealth - newHp;
                     if (drop > 0) {
                         registerCrash(drop < 1 ? drop.toFixed(1) : Math.round(drop));
@@ -1642,7 +1672,8 @@
                     trackState.lastHealth = newHp;
                     updateDamageUI();
                 }
-                updateUI();
+
+                if (!state.isBooting) updateUI();
             }
         });
 
