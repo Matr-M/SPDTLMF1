@@ -749,15 +749,15 @@
         window.addEventListener('keydown', (e) => {
             if (e.key === 'F5') { e.preventDefault(); toggleCursorMode(); return; }
             const k = e.key.toLowerCase();
-            if (k === 'w') state.isGas = true;
-            if (k === 's') state.isBrake = true;
+            if (k === 'w' || e.key === 'ArrowUp') state.isGas = true;
+            if (k === 's' || e.key === 'ArrowDown' || e.code === 'Space') state.isBrake = true;
             if (k === 'a' || e.key === 'ArrowLeft') state.isLeft = true;
             if (k === 'd' || e.key === 'ArrowRight') state.isRight = true;
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 'w') state.isGas = false;
-            if (k === 's') state.isBrake = false;
+            if (k === 'w' || e.key === 'ArrowUp') state.isGas = false;
+            if (k === 's' || e.key === 'ArrowDown' || e.code === 'Space') state.isBrake = false;
             if (k === 'a' || e.key === 'ArrowLeft') state.isLeft = false;
             if (k === 'd' || e.key === 'ArrowRight') state.isRight = false;
         });
@@ -869,10 +869,12 @@
                 else if (!state.isGas) { if (state.speed > 0) state.speed = Math.max(0, state.speed - 0.6); else if (state.speed < 0) state.speed = Math.min(0, state.speed + 0.6); }
                 calculateGearAndRpm();
             } else {
-                // Mode eksternal: gerakkan throttle & brake secara halus menuju target (bebas jitter/acak)
-                state.throttle += (state.targetThrottle - state.throttle) * 0.18;
-                state.brake += (state.targetBrake - state.brake) * 0.22;
+                // Mode eksternal: telemetri murni dari tombol keyboard (W, A, S, D, Spasi)
+                const targetThr = (state.isGas && state.engine) ? 1 : 0;
+                const targetBrk = state.isBrake ? 1 : 0;
                 const targetSteer = state.isRight ? 1 : (state.isLeft ? -1 : 0);
+                state.throttle += (targetThr - state.throttle) * 0.25;
+                state.brake += (targetBrk - state.brake) * 0.3;
                 state.steer += (targetSteer - state.steer) * 0.2;
             }
 
@@ -941,25 +943,8 @@
 
             state.speed = rawMs * (SPEED_FACTORS[currentSpeedMode] || 3.6);
             if (serverGearRaw === 0) state.gear = resolveServerGear();
-
-            // Hitung akselerasi dengan interval minimal 0.08s agar grafik tidak bergerigi/acak
-            if (dt >= 0.08) {
-                const accel = (rawMs - prevSpeedMs) / dt;
-                prevSpeedMs = rawMs;
-                lastSpeedUpdate = now;
-
-                if (accel > 0.5) {
-                    state.targetThrottle = Math.min(1, accel / 3.8);
-                    state.targetBrake = 0;
-                } else if (accel < -0.6) {
-                    state.targetBrake = Math.min(1, Math.abs(accel) / 4.5);
-                    state.targetThrottle = 0;
-                } else {
-                    // Deadzone: kecepatan stabil/cruising
-                    state.targetThrottle = rawMs > 1.0 ? Math.min(0.45, rawMs / 45) : 0;
-                    state.targetBrake = 0;
-                }
-            }
+            prevSpeedMs = rawMs;
+            lastSpeedUpdate = now;
             updateUI();
         };
         window.setRPM = function (rpm) {
