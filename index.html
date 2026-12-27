@@ -990,7 +990,9 @@
 
         // Debug panel otomatis jika URL berisi ?debug
         if (/[?&]debug\b/.test(location.search)) {
-        // --- Keyboard Fallback ---
+        }
+
+        // --- Keyboard Fallback (Selalu aktif, di luar blok debug) ---
         window.addEventListener('keydown', (e) => {
             if (e.key === 'F5') { e.preventDefault(); toggleCursorMode(); return; }
             const k = e.key.toLowerCase();
@@ -1006,7 +1008,6 @@
             if (k === 'a' || e.key === 'ArrowLeft') state.isLeft = false;
             if (k === 'd' || e.key === 'ArrowRight') state.isRight = false;
         });
-        }
 
         updateUI();
         triggerBootSequence();
