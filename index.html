@@ -3,22 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FiveM F1 Telemetry Speedometer (NUI Production)</title>
+    <title>FiveM F1 Telemetry Speedometer</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Rajdhani (Racing) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
         html, body {
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
-            background: transparent;
             font-family: 'Inter', sans-serif;
+            background: transparent;
             color: #ffffff;
             overflow: hidden;
             user-select: none;
@@ -26,46 +25,48 @@
 
         .font-racing { font-family: 'Rajdhani', sans-serif; }
 
-        /* Animasi Mati ke Nyala (Power-On Boot Sequence) */
-        @keyframes f1PowerOn {
-            0% {
-                opacity: 0;
-                transform: translateY(18px) scale(0.96);
-                filter: brightness(0.4) blur(6px);
-            }
-            45% {
-                opacity: 1;
-                transform: translateY(-2px) scale(1.01);
-                filter: brightness(1.15) blur(0);
-            }
-            75% {
-                transform: translateY(1px) scale(0.998);
-                filter: brightness(1.02);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-                filter: brightness(1) blur(0);
-            }
+        /* Custom Range Slider untuk Pop-Out */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 5px;
+            background: #27272a;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #e10600;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -4.5px;
+            box-shadow: 0 0 8px rgba(225, 6, 0, 0.7);
         }
 
+        /* Animasi Power-On Boot Sequence */
+        @keyframes f1PowerOn {
+            0% { opacity: 0; transform: translateY(16px) scale(0.96); filter: brightness(0.4) blur(5px); }
+            45% { opacity: 1; transform: translateY(-2px) scale(1.01); filter: brightness(1.15) blur(0); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1) blur(0); }
+        }
         @keyframes scanlineSweep {
             0% { transform: translateX(-100%) skewX(-18deg); opacity: 0; }
             25% { opacity: 0.45; }
             100% { transform: translateX(300%) skewX(-18deg); opacity: 0; }
         }
-
         .hud-power-off {
             filter: brightness(0.28) grayscale(0.85) contrast(0.9);
             opacity: 0.5;
             transition: all 0.4s ease;
         }
-
         .hud-booting {
             animation: f1PowerOn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             transform-origin: center bottom;
         }
-
         .boot-scanline {
             position: absolute;
             inset: 0;
@@ -75,17 +76,16 @@
             transform: translateX(-100%) skewX(-18deg);
             z-index: 30;
         }
-
         .boot-scanline.active {
             animation: scanlineSweep 0.85s ease-out forwards;
         }
 
+        /* Animasi Per Huruf WELCOME */
         @keyframes welcomeLetterIn {
             0% { opacity: 0; transform: translateY(14px) scale(0.88); filter: blur(6px); }
             65% { opacity: 1; transform: translateY(-2px) scale(1.03); filter: blur(0); }
             100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
         }
-
         .welcome-letter { display: inline-block; opacity: 0; }
         .welcome-letter.animate { animation: welcomeLetterIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
@@ -93,7 +93,6 @@
             0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); letter-spacing: 0.25em; }
             100% { opacity: 0; transform: scale(1.06) translateY(-10px); filter: blur(6px); letter-spacing: 0.42em; }
         }
-
         #f1-welcome-content.outro #f1-welcome-text {
             animation: welcomeOutro 0.42s cubic-bezier(0.4, 0, 1, 1) forwards;
         }
@@ -108,23 +107,24 @@
             transition: width 0.32s ease-in, opacity 0.28s ease-in !important;
         }
 
+        /* Animasi Mesin Mati */
         @keyframes f1PowerOff {
             0% { filter: brightness(1) grayscale(0); transform: scale(1); opacity: 1; }
             35% { filter: brightness(1.18) grayscale(0.2); transform: scale(0.996); }
             100% { filter: brightness(0.28) grayscale(0.85) contrast(0.9); transform: scale(0.985); opacity: 0.5; }
         }
-
         .hud-powering-off {
             animation: f1PowerOff 0.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
         }
 
+        /* Redline Berkedip */
         @keyframes redlinePulse {
             0%, 100% { color: #ef4444; text-shadow: 0 0 18px rgba(239, 68, 68, 0.95); }
             50% { color: #ffffff; text-shadow: 0 0 6px rgba(239, 68, 68, 0.45); }
         }
-
         .speed-redline { animation: redlinePulse 0.16s infinite; }
 
+        /* Impact Shake */
         @keyframes impactShake {
             0%, 100% { transform: translate(0, 0) rotate(0deg); }
             15% { transform: translate(-8px, 4px) rotate(-1.2deg); }
@@ -134,14 +134,12 @@
             75% { transform: translate(-3px, 2px) rotate(-0.4deg); }
             90% { transform: translate(2px, -1px) rotate(0.2deg); }
         }
-
         .hud-shake { animation: impactShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-
         #f1-impact-flash { transition: opacity 0.28s ease-out; }
 
+        /* Lapisan Kaca Retak */
         .crack-layer { opacity: 0; transition: opacity 0.35s ease; }
         .crack-layer.active { opacity: 1; }
-
         .glass-shard-blur {
             backdrop-filter: blur(2.5px) brightness(1.12) contrast(1.18);
             -webkit-backdrop-filter: blur(2.5px) brightness(1.12) contrast(1.18);
@@ -150,190 +148,44 @@
             backdrop-filter: blur(1.2px) saturate(1.25) contrast(1.12);
             -webkit-backdrop-filter: blur(1.2px) saturate(1.25) contrast(1.12);
         }
-
-        /* Custom Range Slider (untuk Pop-Out) */
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 6px;
-            background: #27272a;
-            border-radius: 999px;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            background: #e10600;
-            cursor: pointer;
-            -webkit-appearance: none;
-            margin-top: -4px;
-            box-shadow: 0 0 8px rgba(225, 6, 0, 0.7);
-        }
     </style>
 </head>
-<body class="w-screen h-screen relative overflow-hidden">
+<body class="w-full h-full flex flex-col justify-end items-end pb-10 pr-6 sm:pr-10">
 
-    <!-- Container HUD: Kanan Bawah, Bisa Digeser (Drag) -->
-    <div id="hud-wrapper" class="fixed bottom-10 right-6 sm:right-10 w-[92vw] max-w-3xl z-20 cursor-grab active:cursor-grabbing">
-        <div id="hud-f1" class="relative bg-gradient-to-b from-zinc-900/95 via-zinc-950/95 to-black/95 backdrop-blur-xl border border-zinc-700/70 rounded-2xl p-4 shadow-[0_20px_50px_rgba(0,0,0,0.85)] overflow-hidden transition-all">
-            <!-- Overlay Animasi Welcome (Mati ke Nyala) -->
-            <div id="f1-boot-overlay" class="absolute inset-0 z-40 bg-zinc-950/95 backdrop-blur-md flex flex-col items-center justify-center pointer-events-none transition-opacity duration-500 opacity-0">
-                <div id="f1-welcome-content" class="flex flex-col items-center transition-all duration-500">
-                    <span id="f1-welcome-sub" class="text-[9px] font-mono tracking-[0.45em] text-zinc-400 mb-1 opacity-0 transition-all duration-500">Mike Aschroft</span>
-                    <h2 id="f1-welcome-text" class="font-racing text-4xl sm:text-5xl font-bold tracking-[0.25em] text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.25)] flex items-center justify-center">
-                        <span class="welcome-letter" style="animation-delay: 0.05s">W</span>
-                        <span class="welcome-letter" style="animation-delay: 0.12s">E</span>
-                        <span class="welcome-letter" style="animation-delay: 0.19s">L</span>
-                        <span class="welcome-letter" style="animation-delay: 0.26s">C</span>
-                        <span class="welcome-letter" style="animation-delay: 0.33s">O</span>
-                        <span class="welcome-letter" style="animation-delay: 0.40s">M</span>
-                        <span class="welcome-letter" style="animation-delay: 0.47s">E</span>
-                    </h2>
-                    <div id="f1-welcome-line" class="h-[2px] w-0 bg-gradient-to-r from-transparent via-red-500 to-transparent mt-2 transition-all duration-700 ease-out"></div>
-                </div>
-            </div>
-            <!-- Garis Cahaya Booting -->
-            <div id="f1-boot-scanline" class="boot-scanline"></div>
-            <!-- Overlay Mesin Mati -->
-            <div id="f1-shutdown-overlay" class="absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center pointer-events-none transition-opacity duration-500 opacity-0 hidden">
-                <i class="fa-solid fa-power-off text-rose-500 text-2xl mb-1.5 drop-shadow-[0_0_12px_rgba(244,63,94,0.6)]"></i>
-                <span class="font-racing text-2xl sm:text-3xl font-bold tracking-[0.28em] text-rose-500">ENGINE OFF</span>
-                <span class="text-[9px] font-mono tracking-[0.35em] text-zinc-400 mt-0.5">SYSTEM STANDBY</span>
-            </div>
-            <!-- Flash Merah Benturan -->
-            <div id="f1-impact-flash" class="absolute inset-0 z-30 pointer-events-none opacity-0 bg-gradient-to-tr from-rose-600/35 via-transparent to-rose-600/25"></div>
-            <!-- Distorsi Kaca -->
-            <div id="f1-glass-distortion" class="absolute inset-0 z-20 pointer-events-none overflow-hidden">
-                <div id="distort-lvl-1" class="crack-layer absolute inset-0">
-                    <div class="glass-shard-blur absolute inset-0" style="clip-path: polygon(12% 0%, 24% 0%, 19% 38%, 9% 29%);"></div>
-                </div>
-                <div id="distort-lvl-2" class="crack-layer absolute inset-0">
-                    <div class="glass-shard-skew absolute inset-0" style="clip-path: polygon(74% 8%, 93% 0%, 89% 54%, 71% 46%);"></div>
-                </div>
-                <div id="distort-lvl-3" class="crack-layer absolute inset-0">
-                    <div class="glass-shard-blur absolute inset-0" style="clip-path: polygon(47% 46%, 36% 0%, 58% 0%, 53% 43%);"></div>
-                    <div class="glass-shard-skew absolute inset-0" style="clip-path: polygon(47% 46%, 53% 43%, 78% 0%, 88% 28%);"></div>
-                    <div class="glass-shard-blur absolute inset-0" style="clip-path: polygon(47% 46%, 20% 22%, 34% 0%, 36% 0%);"></div>
-                </div>
-            </div>
-            <!-- Canvas Kaca Retak Hairline -->
-            <canvas id="f1-crack-canvas" class="absolute inset-0 w-full h-full z-30 pointer-events-none"></canvas>
-            <!-- Aksen Garis Atas Merah F1 -->
-            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-rose-500 to-amber-500"></div>
-
-            <!-- Baris Atas: LIVE, DRS, Shift LEDs, RPM -->
-            <div class="flex items-center gap-3 mb-2.5">
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="flex items-center gap-1.5 text-[9px] font-bold tracking-widest text-rose-500 bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 rounded-full">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> LIVE
-                    </span>
-                    <span id="f1-drs" class="text-[9px] font-extrabold tracking-widest px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500 border border-zinc-700 transition-all">DRS</span>
-                </div>
-                <div id="f1-leds" class="flex-1 flex justify-between gap-1 px-2 py-1 bg-black/70 rounded-lg border border-zinc-800/80"></div>
-                <div class="text-[11px] font-mono text-zinc-400 shrink-0 w-14 text-right">
-                    <span id="f1-rpm-val" class="text-white font-bold">0.0k</span>
-                </div>
-                <div id="cursor-mode-badge" class="hidden text-[9px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0 animate-pulse">
-                    F5 CURSOR
-                </div>
-            </div>
-
-            <!-- Konten Utama Horizontal -->
-            <div class="flex flex-col sm:flex-row items-stretch gap-3">
-                <!-- Kiri: Indikator, Gear, Speed -->
-                <div class="flex items-center gap-3 shrink-0">
-                    <div class="flex flex-col justify-center gap-1.5 bg-zinc-900/60 border border-zinc-800/80 rounded-xl px-2.5 py-2 h-full min-w-[78px]">
-                        <div class="flex items-center justify-between text-[9px] font-bold">
-                            <span class="text-zinc-400">BELT</span>
-                            <span id="f1-belt" class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
-                        </div>
-                        <div class="flex items-center justify-between text-[9px] font-bold">
-                            <span class="text-zinc-400">LAMP</span>
-                            <span id="f1-light" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
-                        </div>
-                        <div class="h-px bg-zinc-800"></div>
-                        <div class="flex items-center justify-between text-[10px] font-mono text-emerald-400 font-bold">
-                            <i class="fa-solid fa-gas-pump"></i>
-                            <span id="f1-fuel-text">80%</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-gradient-to-b from-zinc-800/90 to-zinc-950 border border-zinc-700/80 rounded-xl px-4 py-1.5 text-center shadow-inner flex flex-col justify-center min-w-[68px]">
-                        <span class="block text-[8px] font-bold text-zinc-400 tracking-[0.25em]">GEAR</span>
-                        <span id="f1-gear" class="font-racing text-5xl font-bold text-amber-400 leading-none drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]">N</span>
-                    </div>
-
-                    <div id="f1-speed-box" class="flex flex-col items-end justify-center bg-zinc-900/60 border border-zinc-800/80 rounded-xl px-3 py-1.5 min-w-[96px] transition-colors duration-100">
-                        <span id="f1-speed" class="font-racing text-4xl font-bold text-white leading-none tabular-nums">000</span>
-                        <span id="f1-speed-unit" class="text-[9px] font-bold text-rose-400 tracking-[0.2em] mt-0.5">KM/H</span>
-                    </div>
-                </div>
-
-                <div class="hidden sm:block w-px bg-zinc-800/80"></div>
-
-                <!-- Kanan: Grafik Telemetri -->
-                <div class="flex-1 flex flex-col justify-between min-w-0">
-                    <div class="flex justify-between items-center text-[8px] font-bold tracking-widest mb-1">
-                        <span class="text-zinc-400">REAL-TIME INPUT</span>
-                        <div class="flex items-center gap-2.5">
-                            <span class="flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>THR</span>
-                            <span class="flex items-center gap-1 text-rose-500"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>BRK</span>
-                            <span class="flex items-center gap-1 text-sky-400"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>STR</span>
-                        </div>
-                    </div>
-                    <div class="flex items-stretch gap-2 h-14">
-                        <div class="flex-1 bg-black/75 border border-zinc-800 rounded-lg overflow-hidden relative shadow-inner">
-                            <canvas id="f1-telemetry-canvas" class="w-full h-full block"></canvas>
-                        </div>
-                        <div class="flex gap-1 w-6">
-                            <div class="w-2.5 h-full bg-black/75 border border-zinc-800 rounded-sm flex flex-col justify-end overflow-hidden" title="Throttle">
-                                <div id="f1-thr-bar" class="w-full bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all duration-75" style="height: 0%"></div>
-                            </div>
-                            <div class="w-2.5 h-full bg-black/75 border border-zinc-800 rounded-sm flex flex-col justify-end overflow-hidden" title="Brake">
-                                <div id="f1-brk-bar" class="w-full bg-rose-500 shadow-[0_0_8px_#f43f5e] transition-all duration-75" style="height: 0%"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-1.5 flex items-center gap-2">
-                        <span class="text-[8px] font-bold text-zinc-500 w-2.5 text-center">L</span>
-                        <div class="flex-1 h-1.5 bg-black/75 border border-zinc-800 rounded-full relative overflow-hidden">
-                            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-zinc-500 z-10"></div>
-                            <div id="f1-steer-bar" class="absolute top-0 bottom-0 bg-sky-400 shadow-[0_0_8px_#38bdf8] rounded-full transition-all duration-75" style="left: 50%; width: 0%;"></div>
-                        </div>
-                        <span class="text-[8px] font-bold text-zinc-500 w-2.5 text-center">R</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pop-Out: Race Record & Track Map (F5 + Klik) -->
-        <div id="popout-record" class="hidden mt-3 bg-gradient-to-b from-zinc-900/95 via-zinc-950/95 to-black/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl p-3 shadow-[0_25px_60px_rgba(0,0,0,0.9)] cursor-default">
+    <!-- Wrapper HUD yang bisa digeser bebas (Drag & Drop) -->
+    <div id="hud-wrapper" class="w-full max-w-3xl transition-transform duration-0 touch-none">
+        <!-- Jendela Pop-Out: Race Record + Track Map + Damage (Muncul di atas HUD saat F5 + Klik) -->
+        <div id="popout-record" class="hidden mb-3 bg-gradient-to-b from-zinc-900/95 via-zinc-950/95 to-black/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl p-3 shadow-[0_25px_60px_rgba(0,0,0,0.9)]">
             <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-zinc-800/80">
                 <div class="flex items-center gap-2">
                     <i class="fa-solid fa-stopwatch text-red-500 text-xs"></i>
                     <span class="text-[11px] font-bold tracking-widest text-white">RACE RECORD & TRACK MAP</span>
                 </div>
-                <button onclick="closePopout()" class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-rose-600/30 hover:text-rose-400 text-zinc-400 flex items-center justify-center text-xs transition-all">
+                <button onclick="closePopout()" class="w-6 h-6 rounded-md bg-zinc-800 hover:bg-rose-600/30 hover:text-rose-400 text-zinc-400 flex items-center justify-center text-xs transition-all" title="Tutup">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+
+            <!-- Opsi Ukuran, Transparansi & Simpan PNG -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-zinc-800/80 text-[10px]">
-                <div class="flex items-center gap-2 flex-1 min-w-[120px]">
+                <div class="flex items-center gap-2 flex-1 min-w-[110px]">
                     <span class="text-zinc-400 font-bold tracking-wider">SIZE</span>
                     <input id="ui-scale-slider" type="range" min="0.6" max="1.3" step="0.05" value="1" oninput="updateUIScale(this.value)" class="flex-1">
                     <span id="ui-scale-val" class="text-white font-mono w-8 text-right">100%</span>
                 </div>
-                <div class="flex items-center gap-2 flex-1 min-w-[120px]">
+                <div class="flex items-center gap-2 flex-1 min-w-[110px]">
                     <span class="text-zinc-400 font-bold tracking-wider">OPACITY</span>
                     <input id="ui-opacity-slider" type="range" min="0.2" max="1" step="0.05" value="1" oninput="updateUIOpacity(this.value)" class="flex-1">
                     <span id="ui-opacity-val" class="text-white font-mono w-8 text-right">100%</span>
                 </div>
+                <button onclick="exportTrackImage()" class="px-2.5 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-400 font-bold flex items-center gap-1.5 transition-all shrink-0">
+                    <i class="fa-solid fa-download"></i> SAVE PNG
+                </button>
             </div>
+
+            <!-- Isi Race Record + Track Map + Damage -->
             <div class="flex flex-col sm:flex-row items-stretch gap-2.5 min-w-0">
-                <div class="flex flex-col justify-between bg-black/75 border border-zinc-800 rounded-lg px-3 py-2 shrink-0 sm:min-w-[165px]">
+                <div class="flex flex-col justify-between bg-black/75 border border-zinc-800 rounded-lg px-3 py-2 shrink-0 sm:min-w-[160px]">
                     <div class="flex items-center justify-between">
                         <span id="rec-status-badge" class="text-[8px] font-bold tracking-widest text-zinc-400">IDLE</span>
                         <span id="rec-best" class="text-[9px] font-mono text-purple-400 font-bold">--:--.---</span>
@@ -342,10 +194,13 @@
                     <div class="flex gap-1.5">
                         <button id="btn-rec-start" onclick="toggleUnifiedRecord()" class="flex-1 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold transition-all">START</button>
                         <button onclick="recordLap()" class="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-400 text-[10px] font-bold transition-all">LAP</button>
-                        <button onclick="resetUnifiedRecord()" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-[10px] font-bold transition-all"><i class="fa-solid fa-rotate-left"></i></button>
+                        <button onclick="resetUnifiedRecord()" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-[10px] font-bold transition-all">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
                     </div>
                 </div>
-                <div class="flex-1 bg-black/75 border border-zinc-800 rounded-lg overflow-hidden relative min-h-[95px] min-w-[140px]">
+
+                <div class="flex-1 bg-black/75 border border-zinc-800 rounded-lg overflow-hidden relative min-h-[90px] min-w-[140px]">
                     <canvas id="f1-track-canvas" class="w-full h-full block"></canvas>
                     <div class="absolute top-1 left-1.5 flex items-center gap-1 bg-zinc-950/85 border border-zinc-800 rounded px-1.5 py-0.5 text-[8px] font-mono">
                         <i class="fa-regular fa-compass text-sky-400"></i>
@@ -359,7 +214,8 @@
                         <span>HIT:<b id="map-sum-hit" class="text-rose-400">0</b></span>
                     </div>
                 </div>
-                <div class="flex flex-col justify-between bg-zinc-900/70 border border-zinc-800 rounded-lg px-2.5 py-2 text-[9px] font-mono shrink-0 sm:w-[130px]">
+
+                <div class="flex flex-col justify-between bg-zinc-900/70 border border-zinc-800 rounded-lg px-2.5 py-2 text-[9px] font-mono shrink-0 sm:w-[125px]">
                     <div class="flex justify-between items-center">
                         <span class="text-zinc-400">HP <b id="map-hp-text" class="text-emerald-400">100%</b></span>
                         <span class="text-zinc-400">HIT <b id="map-hit-count" class="text-rose-400">0</b></span>
@@ -377,58 +233,207 @@
                 </div>
             </div>
         </div>
+
+        <!-- HUD Utama Speedometer F1 Telemetry -->
+        <div id="hud-f1" class="relative bg-gradient-to-b from-zinc-900/95 via-zinc-950/95 to-black/95 backdrop-blur-xl border border-zinc-700/70 rounded-2xl p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.85)] overflow-hidden cursor-grab active:cursor-grabbing transition-all">
+            <!-- Overlay Animasi Welcome -->
+            <div id="f1-boot-overlay" class="absolute inset-0 z-40 bg-zinc-950/95 backdrop-blur-md flex flex-col items-center justify-center pointer-events-none transition-opacity duration-500 opacity-0">
+                <div id="f1-welcome-content" class="flex flex-col items-center transition-all duration-500">
+                    <span id="f1-welcome-sub" class="text-[9px] font-mono tracking-[0.45em] text-zinc-400 mb-1 opacity-0 transition-all duration-500">Mike Aschroft</span>
+                    <h2 id="f1-welcome-text" class="font-racing text-4xl font-bold tracking-[0.25em] text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.25)] flex items-center justify-center">
+                        <span class="welcome-letter" style="animation-delay: 0.05s">W</span>
+                        <span class="welcome-letter" style="animation-delay: 0.12s">E</span>
+                        <span class="welcome-letter" style="animation-delay: 0.19s">L</span>
+                        <span class="welcome-letter" style="animation-delay: 0.26s">C</span>
+                        <span class="welcome-letter" style="animation-delay: 0.33s">O</span>
+                        <span class="welcome-letter" style="animation-delay: 0.40s">M</span>
+                        <span class="welcome-letter" style="animation-delay: 0.47s">E</span>
+                    </h2>
+                    <div id="f1-welcome-line" class="h-[2px] w-0 bg-gradient-to-r from-transparent via-red-500 to-transparent mt-2 transition-all duration-700 ease-out"></div>
+                </div>
+            </div>
+            <div id="f1-boot-scanline" class="boot-scanline"></div>
+
+            <!-- Overlay Mesin Mati -->
+            <div id="f1-shutdown-overlay" class="absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center pointer-events-none transition-opacity duration-500 opacity-0 hidden">
+                <i class="fa-solid fa-power-off text-rose-500 text-2xl mb-1 drop-shadow-[0_0_12px_rgba(244,63,94,0.6)]"></i>
+                <span class="font-racing text-2xl font-bold tracking-[0.28em] text-rose-500">ENGINE OFF</span>
+                <span class="text-[9px] font-mono tracking-[0.35em] text-zinc-400 mt-0.5">SYSTEM STANDBY</span>
+            </div>
+
+            <!-- Overlay Flash Merah Benturan -->
+            <div id="f1-impact-flash" class="absolute inset-0 z-30 pointer-events-none opacity-0 bg-gradient-to-tr from-rose-600/35 via-transparent to-rose-600/25"></div>
+
+            <!-- Distorsi Kaca Retak -->
+            <div id="f1-glass-distortion" class="absolute inset-0 z-20 pointer-events-none overflow-hidden">
+                <div id="distort-lvl-1" class="crack-layer absolute inset-0">
+                    <div class="glass-shard-blur absolute inset-0" style="clip-path: polygon(12% 0%, 24% 0%, 19% 38%, 9% 29%);"></div>
+                </div>
+                <div id="distort-lvl-2" class="crack-layer absolute inset-0">
+                    <div class="glass-shard-skew absolute inset-0" style="clip-path: polygon(74% 8%, 93% 0%, 89% 54%, 71% 46%);"></div>
+                </div>
+                <div id="distort-lvl-3" class="crack-layer absolute inset-0">
+                    <div class="glass-shard-blur absolute inset-0" style="clip-path: polygon(47% 46%, 36% 0%, 58% 0%, 53% 43%);"></div>
+                    <div class="glass-shard-skew absolute inset-0" style="clip-path: polygon(47% 46%, 53% 43%, 78% 0%, 88% 28%);"></div>
+                    <div class="glass-shard-blur absolute inset-0" style="clip-path: polygon(47% 46%, 20% 22%, 34% 0%, 36% 0%);"></div>
+                </div>
+            </div>
+            <canvas id="f1-crack-canvas" class="absolute inset-0 w-full h-full z-30 pointer-events-none"></canvas>
+
+            <!-- Aksen Garis Atas Merah F1 -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-rose-500 to-amber-500"></div>
+
+            <!-- Baris Atas: LIVE, DRS, 10 LED Shift Lights, RPM -->
+            <div class="flex items-center gap-2.5 mb-2">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="flex items-center gap-1 text-[8px] font-bold tracking-widest text-rose-500 bg-rose-500/10 border border-rose-500/30 px-2 py-0.5 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> LIVE
+                    </span>
+                    <span id="f1-drs" class="text-[8px] font-extrabold tracking-widest px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500 border border-zinc-700 transition-all">DRS</span>
+                </div>
+                <div id="f1-leds" class="flex-1 flex justify-between gap-1 px-2 py-1 bg-black/70 rounded-lg border border-zinc-800/80"></div>
+                <div class="text-[11px] font-mono text-zinc-400 shrink-0 w-14 text-right">
+                    <span id="f1-rpm-val" class="text-white font-bold">0.8k</span>
+                </div>
+                <div id="cursor-mode-badge" class="hidden text-[8px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 shrink-0 animate-pulse">
+                    F5 ON
+                </div>
+            </div>
+
+            <!-- Konten Utama Horizontal -->
+            <div class="flex flex-col sm:flex-row items-stretch gap-3">
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <!-- Indikator & Fuel -->
+                    <div class="flex flex-col justify-center gap-1.5 bg-zinc-900/60 border border-zinc-800/80 rounded-xl px-2.5 py-2 h-full min-w-[74px]">
+                        <div class="flex items-center justify-between text-[9px] font-bold">
+                            <span class="text-zinc-400">BELT</span>
+                            <span id="f1-belt" class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+                        </div>
+                        <div class="flex items-center justify-between text-[9px] font-bold">
+                            <span class="text-zinc-400">LAMP</span>
+                            <span id="f1-light" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+                        </div>
+                        <div class="h-px bg-zinc-800"></div>
+                        <div class="flex items-center justify-between text-[10px] font-mono text-emerald-400 font-bold">
+                            <i class="fa-solid fa-gas-pump"></i>
+                            <span id="f1-fuel-text">80%</span>
+                        </div>
+                    </div>
+
+                    <!-- Gear Box -->
+                    <div class="bg-gradient-to-b from-zinc-800/90 to-zinc-950 border border-zinc-700/80 rounded-xl px-3.5 py-1 text-center shadow-inner flex flex-col justify-center min-w-[62px]">
+                        <span class="block text-[8px] font-bold text-zinc-400 tracking-[0.25em]">GEAR</span>
+                        <span id="f1-gear" class="font-racing text-5xl font-bold text-amber-400 leading-none drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]">N</span>
+                    </div>
+
+                    <!-- Speed Box -->
+                    <div id="f1-speed-box" class="flex flex-col items-end justify-center bg-zinc-900/60 border border-zinc-800/80 rounded-xl px-3 py-1.5 min-w-[92px] transition-colors duration-100">
+                        <span id="f1-speed" class="font-racing text-4xl font-bold text-white leading-none tabular-nums">000</span>
+                        <span id="f1-speed-unit" class="text-[9px] font-bold text-rose-400 tracking-[0.2em] mt-0.5">KM/H</span>
+                    </div>
+                </div>
+
+                <div class="hidden sm:block w-px bg-zinc-800/80"></div>
+
+                <!-- Grafik Telemetri Input -->
+                <div class="flex-1 flex flex-col justify-between min-w-0">
+                    <div class="flex justify-between items-center text-[8px] font-bold tracking-widest mb-1">
+                        <span class="text-zinc-400">REAL-TIME INPUT</span>
+                        <div class="flex items-center gap-2.5">
+                            <span class="flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>THR</span>
+                            <span class="flex items-center gap-1 text-rose-500"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>BRK</span>
+                            <span class="flex items-center gap-1 text-sky-400"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>STR</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-stretch gap-2 h-14">
+                        <div class="flex-1 bg-black/75 border border-zinc-800 rounded-lg overflow-hidden relative shadow-inner">
+                            <canvas id="f1-telemetry-canvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <div class="flex gap-1 w-6">
+                            <div class="w-2.5 h-full bg-black/75 border border-zinc-800 rounded-sm flex flex-col justify-end overflow-hidden" title="Throttle">
+                                <div id="f1-thr-bar" class="w-full bg-emerald-400 shadow-[0_0_8px_#34d399] transition-all duration-75" style="height: 0%"></div>
+                            </div>
+                            <div class="w-2.5 h-full bg-black/75 border border-zinc-800 rounded-sm flex flex-col justify-end overflow-hidden" title="Brake">
+                                <div id="f1-brk-bar" class="w-full bg-rose-500 shadow-[0_0_8px_#f43f5e] transition-all duration-75" style="height: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-1.5 flex items-center gap-2">
+                        <span class="text-[8px] font-bold text-zinc-500 w-2.5 text-center">L</span>
+                        <div class="flex-1 h-1.5 bg-black/75 border border-zinc-800 rounded-full relative overflow-hidden">
+                            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-zinc-500 z-10"></div>
+                            <div id="f1-steer-bar" class="absolute top-0 bottom-0 bg-sky-400 shadow-[0_0_8px_#38bdf8] rounded-full transition-all duration-75" style="left: 50%; width: 0%;"></div>
+                        </div>
+                        <span class="text-[8px] font-bold text-zinc-500 w-2.5 text-center">R</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
-        // --- State Kendaraan ---
+        // --- Pengaturan Skala & State ---
+        const SCALES = {
+            0: { factor: 3.6, unit: 'KM/H' },
+            1: { factor: 2.236936, unit: 'MPH' },
+            2: { factor: 1.943844, unit: 'KNOTS' }
+        };
+
         const state = {
             speed: 0,
+            speedMs: 0,
+            speedMode: 0,
             rpm: 0.12,
             gear: 'N',
+            rawGear: 0,
             fuel: 80,
             belt: false,
             light: true,
+            lightsLevel: 1,
             engine: true,
-            externalMode: false,
+            odometer: 0,
             isBooting: false,
             bootStart: 0,
+            externalMode: false,
+            reverseLatched: false,
+            healthSeen: false,
             isGas: false,
             isBrake: false,
             isLeft: false,
             isRight: false,
             throttle: 0,
             brake: 0,
-            targetThrottle: 0,
-            targetBrake: 0,
             steer: 0
         };
 
-        const telemetryHistory = {
-            throttle: new Array(100).fill(0),
-            brake: new Array(100).fill(0),
-            steer: new Array(100).fill(0)
+        const toBool = (v) => {
+            if (typeof v === 'string') {
+                const t = v.trim().toLowerCase();
+                return !(t === '' || t === 'false' || t === '0' || t === 'off' || t === 'null' || t === 'undefined');
+            }
+            return !!v;
         };
 
-        const f1LedsContainer = document.getElementById('f1-leds');
-        for (let i = 0; i < 10; i++) {
-            const led = document.createElement('div');
-            led.className = 'h-2.5 flex-1 rounded-full bg-zinc-800/80 transition-all duration-75';
-            led.id = `f1-led-${i}`;
-            f1LedsContainer.appendChild(led);
-        }
+        const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
 
-        // --- Audio Sintetis ---
+        // --- Sistem Audio Sintetis ---
         let audioCtx = null;
         let lastBeltBeep = 0;
+
         function ensureAudio() {
             if (!audioCtx) {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (AC) audioCtx = new AC();
             }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
             return audioCtx;
         }
-        function playTone(freq, startOffset, duration, volume = 0.08, type = 'sine') {
+
+        function playTone(freq, startOffset, duration, volume = 0.06, type = 'sine') {
             const ctx = ensureAudio();
             if (!ctx) return;
             const now = ctx.currentTime + startOffset;
@@ -439,20 +444,25 @@
             gain.gain.setValueAtTime(0.0001, now);
             gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.start(now); osc.stop(now + duration + 0.02);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
         }
+
         function playWelcomeSound() {
             playTone(392.00, 0.00, 0.25, 0.06, 'sine');
             playTone(493.88, 0.09, 0.28, 0.06, 'sine');
             playTone(587.33, 0.18, 0.35, 0.07, 'triangle');
             playTone(783.99, 0.28, 0.55, 0.06, 'sine');
         }
+
         function playShutdownSound() {
             playTone(523.25, 0.00, 0.16, 0.06, 'sine');
             playTone(392.00, 0.12, 0.22, 0.06, 'triangle');
             playTone(261.63, 0.26, 0.40, 0.06, 'sine');
         }
+
         function playBeltSound(isOn) {
             if (isOn) {
                 playTone(587.33, 0.00, 0.12, 0.06, 'sine');
@@ -462,7 +472,10 @@
                 playTone(622.25, 0.16, 0.18, 0.06, 'triangle');
             }
         }
-        ['pointerdown', 'keydown'].forEach(evt => window.addEventListener(evt, () => ensureAudio(), { once: true }));
+
+        ['pointerdown', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, () => ensureAudio(), { once: true });
+        });
 
         // --- Race Record & Pop-Out ---
         const raceState = {
@@ -480,21 +493,90 @@
 
         const trackState = {
             recording: false,
-            x: 0, y: 0,
+            x: 0,
+            y: 0,
             heading: -Math.PI / 2,
             useExternalHeading: false,
             externalHeadingDeg: 0,
-            points: [], crashes: [],
-            distance: 0, maxSpeed: 0,
-            health: 100, lastHealth: 100,
+            points: [],
+            crashes: [],
+            distance: 0,
+            maxSpeed: 0,
+            health: 100,
+            lastHealth: 100,
             flashTimer: 0
         };
+
+        // --- Drag & Drop Bebas (Tanpa Harus Tekan F5) ---
+        const hudWrapper = document.getElementById('hud-wrapper');
+        const hudF1 = document.getElementById('hud-f1');
+        let isDragging = false;
+        let dragMoved = false;
+        let dragStartX = 0, dragStartY = 0;
+        let currentOffsetX = 0, currentOffsetY = 0;
+        let startOffsetX = 0, startOffsetY = 0;
+
+        function startDrag(clientX, clientY) {
+            isDragging = true;
+            dragMoved = false;
+            dragStartX = clientX;
+            dragStartY = clientY;
+            startOffsetX = currentOffsetX;
+            startOffsetY = currentOffsetY;
+        }
+
+        function moveDrag(clientX, clientY) {
+            if (!isDragging) return;
+            const dx = clientX - dragStartX;
+            const dy = clientY - dragStartY;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragMoved = true;
+            currentOffsetX = startOffsetX + dx;
+            currentOffsetY = startOffsetY + dy;
+            hudWrapper.style.transform = `translate(${currentOffsetX}px, ${currentOffsetY}px)`;
+        }
+
+        function endDrag() {
+            isDragging = false;
+        }
+
+        hudF1.addEventListener('mousedown', (e) => {
+            if (e.target.closest('button') || e.target.closest('input')) return;
+            startDrag(e.clientX, e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => endDrag());
+
+        hudF1.addEventListener('touchstart', (e) => {
+            if (e.target.closest('button') || e.target.closest('input')) return;
+            const t = e.touches[0];
+            startDrag(t.clientX, t.clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const t = e.touches[0];
+            moveDrag(t.clientX, t.clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', () => endDrag());
+
+        hudF1.addEventListener('click', (e) => {
+            if (dragMoved) return;
+            if (!raceState.cursorMode) return;
+            if (e.target.closest('#popout-record')) return;
+            togglePopout();
+        });
 
         function toggleCursorMode() {
             raceState.cursorMode = !raceState.cursorMode;
             const badge = document.getElementById('cursor-mode-badge');
-            if (badge) badge.classList.toggle('hidden', !raceState.cursorMode);
+            if (raceState.cursorMode) {
+                if (badge) badge.classList.remove('hidden');
+                hudF1.classList.add('ring-1', 'ring-amber-400/50');
+            } else {
+                if (badge) badge.classList.add('hidden');
+                hudF1.classList.remove('ring-1', 'ring-amber-400/50');
+            }
         }
+
         function togglePopout() {
             raceState.popoutOpen = !raceState.popoutOpen;
             const popout = document.getElementById('popout-record');
@@ -503,104 +585,346 @@
                 if (raceState.popoutOpen) drawTrackMap();
             }
         }
+
         function closePopout() {
             raceState.popoutOpen = false;
             const popout = document.getElementById('popout-record');
             if (popout) popout.classList.add('hidden');
         }
+
         function updateUIScale(val) {
-            const hud = document.getElementById('hud-f1');
-            if (hud) { hud.style.transform = `scale(${parseFloat(val)})`; hud.style.transformOrigin = 'center center'; }
-            const label = document.getElementById('ui-scale-val');
-            if (label) label.innerText = `${Math.round(parseFloat(val) * 100)}%`;
+            const scale = parseFloat(val);
+            hudF1.style.transform = `scale(${scale})`;
+            hudF1.style.transformOrigin = 'bottom right';
+            document.getElementById('ui-scale-val').innerText = `${Math.round(scale * 100)}%`;
         }
+
         function updateUIOpacity(val) {
-            const hud = document.getElementById('hud-f1');
-            if (hud) hud.style.opacity = parseFloat(val);
-            const label = document.getElementById('ui-opacity-val');
-            if (label) label.innerText = `${Math.round(parseFloat(val) * 100)}%`;
+            const opacity = parseFloat(val);
+            hudF1.style.opacity = opacity;
+            document.getElementById('ui-opacity-val').innerText = `${Math.round(opacity * 100)}%`;
         }
 
-        // --- Drag & Drop Bebas (Langsung Bisa Digeser) ---
-        let isDragging = false, hasMoved = false, dragStartX = 0, dragStartY = 0, startLeft = 0, startTop = 0;
-        const hudWrapper = document.getElementById('hud-wrapper');
-
-        function startDrag(clientX, clientY, target) {
-            if (target.closest('#popout-record')) return;
-            isDragging = true; hasMoved = false;
-            const rect = hudWrapper.getBoundingClientRect();
-            dragStartX = clientX; dragStartY = clientY;
-            startLeft = rect.left; startTop = rect.top;
-            hudWrapper.style.right = 'auto'; hudWrapper.style.bottom = 'auto';
-            hudWrapper.style.left = `${startLeft}px`; hudWrapper.style.top = `${startTop}px`;
+        function formatTime(ms) {
+            const totalMs = Math.max(0, Math.floor(ms));
+            const mins = Math.floor(totalMs / 60000);
+            const secs = Math.floor((totalMs % 60000) / 1000);
+            const millis = totalMs % 1000;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
         }
-        function onDrag(clientX, clientY) {
-            if (!isDragging) return;
-            const dx = clientX - dragStartX, dy = clientY - dragStartY;
-            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
-            hudWrapper.style.left = `${Math.max(0, Math.min(window.innerWidth - hudWrapper.offsetWidth, startLeft + dx))}px`;
-            hudWrapper.style.top = `${Math.max(0, Math.min(window.innerHeight - hudWrapper.offsetHeight, startTop + dy))}px`;
+
+        function getCompassLabel(deg) {
+            const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+            return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
         }
-        function endDrag() { isDragging = false; }
 
-        hudWrapper.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY, e.target));
-        window.addEventListener('mousemove', (e) => onDrag(e.clientX, e.clientY));
-        window.addEventListener('mouseup', endDrag);
-        hudWrapper.addEventListener('touchstart', (e) => {
-            if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
-        }, { passive: true });
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches.length === 1) onDrag(e.touches[0].clientX, e.touches[0].clientY);
-        }, { passive: true });
-        window.addEventListener('touchend', endDrag);
+        function updateCompassUI() {
+            let deg = trackState.useExternalHeading
+                ? trackState.externalHeadingDeg
+                : ((trackState.heading + Math.PI / 2) * 180 / Math.PI);
+            deg = ((deg % 360) + 360) % 360;
+            const dirEl = document.getElementById('map-compass-dir');
+            const degEl = document.getElementById('map-compass-deg');
+            if (dirEl) dirEl.innerText = getCompassLabel(deg);
+            if (degEl) degEl.innerText = `${Math.round(deg)}°`;
+        }
 
-        document.getElementById('hud-f1').addEventListener('click', (e) => {
-            if (!raceState.cursorMode || hasMoved || e.target.closest('#popout-record')) return;
-            togglePopout();
-        });
+        function toggleUnifiedRecord() {
+            const btn = document.getElementById('btn-rec-start');
+            const badge = document.getElementById('rec-status-badge');
+            const summary = document.getElementById('map-summary');
+            if (!raceState.running) {
+                raceState.running = true;
+                raceState.startTime = performance.now() - raceState.elapsed;
+                trackState.recording = true;
+                if (summary) summary.classList.add('hidden');
+                btn.innerText = 'STOP';
+                btn.className = 'flex-1 px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-[10px] font-bold transition-all';
+                badge.innerText = 'REC';
+                badge.className = 'text-[8px] font-bold tracking-widest text-rose-500 animate-pulse';
+            } else {
+                raceState.running = false;
+                trackState.recording = false;
+                btn.innerText = 'START';
+                btn.className = 'flex-1 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold transition-all';
+                badge.innerText = 'STOPPED';
+                badge.className = 'text-[8px] font-bold tracking-widest text-amber-400';
+                document.getElementById('map-sum-dist').innerText = `${Math.round(trackState.distance)}m`;
+                document.getElementById('map-sum-top').innerText = `${Math.round(Math.max(raceState.topSpeed, trackState.maxSpeed))} KPH`;
+                document.getElementById('map-sum-hit').innerText = trackState.crashes.length;
+                if (summary) summary.classList.remove('hidden');
+            }
+        }
 
-        // --- Boot & Shutdown ---
+        function recordLap() {
+            if (!raceState.running) return;
+            const lapTime = raceState.elapsed - raceState.lapStartElapsed;
+            raceState.lapStartElapsed = raceState.elapsed;
+            const lapNum = raceState.laps.length + 1;
+            raceState.laps.unshift({ num: lapNum, time: lapTime, topSpeed: Math.round(raceState.lapTopSpeed) });
+            raceState.lapTopSpeed = state.speed;
+            if (raceState.bestLap === null || lapTime < raceState.bestLap) {
+                raceState.bestLap = lapTime;
+                document.getElementById('rec-best').innerText = formatTime(raceState.bestLap);
+            }
+            renderLaps();
+        }
+
+        function renderLaps() {
+            const list = document.getElementById('rec-laps-list');
+            if (!list) return;
+            if (raceState.laps.length === 0) {
+                list.innerHTML = '<span class="text-zinc-500 text-center my-auto">Belum ada lap</span>';
+                return;
+            }
+            list.innerHTML = raceState.laps.slice(0, 5).map(l => {
+                const isBest = l.time === raceState.bestLap;
+                return `<div class="flex justify-between ${isBest ? 'text-purple-400 font-bold' : 'text-zinc-300'}"><span>L${l.num}</span><span>${formatTime(l.time)}</span></div>`;
+            }).join('');
+        }
+
+        function resetUnifiedRecord() {
+            raceState.running = false;
+            raceState.elapsed = 0;
+            raceState.lapStartElapsed = 0;
+            raceState.bestLap = null;
+            raceState.topSpeed = 0;
+            raceState.lapTopSpeed = 0;
+            raceState.laps = [];
+            trackState.recording = false;
+            trackState.x = 0; trackState.y = 0; trackState.heading = -Math.PI / 2;
+            trackState.points = []; trackState.crashes = []; trackState.distance = 0; trackState.maxSpeed = 0;
+            trackState.health = 100; trackState.lastHealth = 100;
+            document.getElementById('rec-timer').innerText = '00:00.000';
+            document.getElementById('rec-best').innerText = '--:--.---';
+            document.getElementById('rec-top-speed').innerText = '0 KPH';
+            document.getElementById('btn-rec-start').innerText = 'START';
+            document.getElementById('btn-rec-start').className = 'flex-1 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold transition-all';
+            document.getElementById('rec-status-badge').innerText = 'IDLE';
+            document.getElementById('rec-status-badge').className = 'text-[8px] font-bold tracking-widest text-zinc-400';
+            document.getElementById('map-summary').classList.add('hidden');
+            updateDamageUI(); renderLaps(); drawTrackMap();
+        }
+
+        function exportTrackImage() {
+            const w = 640, h = 420;
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, w, h);
+            const grad = ctx.createLinearGradient(0, 0, w, 0);
+            grad.addColorStop(0, '#dc2626'); grad.addColorStop(0.5, '#f43f5e'); grad.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, w, 5);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('F1 TELEMETRY — RACE RECORD & TRACK MAP', 24, 38);
+            ctx.fillStyle = '#a1a1aa'; ctx.font = '12px monospace';
+            ctx.fillText(new Date().toLocaleString('id-ID'), 24, 58);
+
+            const mapX = 24, mapY = 74, mapW = w - 48, mapH = 240;
+            ctx.fillStyle = '#000000'; ctx.strokeStyle = '#27272a'; ctx.lineWidth = 2;
+            ctx.fillRect(mapX, mapY, mapW, mapH); ctx.strokeRect(mapX, mapY, mapW, mapH);
+
+            if (trackState.points.length > 0) {
+                let minX = trackState.x, maxX = trackState.x, minY = trackState.y, maxY = trackState.y;
+                for (const p of trackState.points) {
+                    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+                }
+                const spanX = Math.max(maxX - minX, 40), spanY = Math.max(maxY - minY, 40);
+                const pad = 24;
+                const scale = Math.min((mapW - pad * 2) / spanX, (mapH - pad * 2) / spanY);
+                const offsetX = mapX + mapW / 2 - ((minX + maxX) / 2) * scale;
+                const offsetY = mapY + mapH / 2 - ((minY + maxY) / 2) * scale;
+                ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+                trackState.points.forEach((p, i) => {
+                    const px = p.x * scale + offsetX, py = p.y * scale + offsetY;
+                    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+                ctx.fillStyle = '#f43f5e';
+                for (const c of trackState.crashes) {
+                    ctx.beginPath(); ctx.arc(c.x * scale + offsetX, c.y * scale + offsetY, 6, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            const link = document.createElement('a');
+            link.download = `f1_telemetry_${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // --- Kaca Retak & Benturan ---
+        function registerCrash(damageAmount) {
+            trackState.crashes.push({ x: trackState.x, y: trackState.y, dmg: damageAmount });
+            trackState.flashTimer = 45;
+            hudF1.classList.remove('hud-shake');
+            void hudF1.offsetWidth;
+            hudF1.classList.add('hud-shake');
+            const flash = document.getElementById('f1-impact-flash');
+            if (flash) {
+                flash.style.opacity = '1';
+                setTimeout(() => { flash.style.opacity = '0'; }, 140);
+            }
+            updateDamageUI();
+        }
+
+        function updateDamageUI() {
+            const hp = Math.round(trackState.health);
+            const hpText = document.getElementById('map-hp-text');
+            const hpBar = document.getElementById('map-hp-bar');
+            const hitCount = document.getElementById('map-hit-count');
+            if (hpText) {
+                hpText.innerText = `${hp}%`;
+                hpText.className = hp > 60 ? 'text-emerald-400' : (hp > 30 ? 'text-amber-400' : 'text-rose-500');
+            }
+            if (hpBar) {
+                hpBar.style.width = `${hp}%`;
+                hpBar.className = `h-full transition-all duration-150 ${hp > 60 ? 'bg-emerald-400' : (hp > 30 ? 'bg-amber-400' : 'bg-rose-500')}`;
+            }
+            if (hitCount) hitCount.innerText = trackState.crashes.length;
+            document.getElementById('distort-lvl-1').classList.toggle('active', hp <= 80);
+            document.getElementById('distort-lvl-2').classList.toggle('active', hp <= 55);
+            document.getElementById('distort-lvl-3').classList.toggle('active', hp <= 30);
+            drawProceduralCracks(hp);
+        }
+
+        function createSeededRandom(seed) {
+            let s = seed % 2147483647;
+            if (s <= 0) s += 2147483646;
+            return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        }
+
+        function drawCrackCluster(ctx, w, h, cx, cy, seed, intensity) {
+            const rand = createSeededRandom(seed);
+            const rays = Math.floor(6 + intensity * 8);
+            for (let i = 0; i < rays; i++) {
+                let angle = (i / rays) * Math.PI * 2 + (rand() - 0.5) * 0.28;
+                let x = cx, y = cy;
+                const maxDist = (Math.max(w, h) * (0.22 + rand() * 0.45)) * Math.min(1, intensity + 0.2);
+                const steps = Math.floor(6 + rand() * 7);
+                const pts = [{ x, y }];
+                for (let s = 1; s <= steps; s++) {
+                    const d = (maxDist / steps) * (0.75 + rand() * 0.5);
+                    angle += (rand() - 0.5) * 0.12;
+                    x += Math.cos(angle) * d; y += Math.sin(angle) * d;
+                    pts.push({ x, y });
+                }
+                const drawPath = (ox, oy, color, width) => {
+                    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width;
+                    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x + ox, p.y + oy) : ctx.lineTo(p.x + ox, p.y + oy));
+                    ctx.stroke();
+                };
+                drawPath(0.5, 0.6, 'rgba(0,0,0,0.42)', 0.75);
+                drawPath(0, 0, 'rgba(255,255,255,0.52)', 0.25);
+            }
+        }
+
+        function drawProceduralCracks(hp) {
+            const canvas = document.getElementById('f1-crack-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                canvas.width = Math.floor(rect.width); canvas.height = Math.floor(rect.height);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (hp <= 80) drawCrackCluster(ctx, canvas.width, canvas.height, canvas.width * 0.16, canvas.height * 0.22, 101, 0.35);
+            if (hp <= 55) drawCrackCluster(ctx, canvas.width, canvas.height, canvas.width * 0.82, canvas.height * 0.28, 202, 0.55);
+            if (hp <= 30) drawCrackCluster(ctx, canvas.width, canvas.height, canvas.width * 0.49, canvas.height * 0.48, 303, 0.85);
+        }
+
+        function drawTrackMap() {
+            const canvas = document.getElementById('f1-track-canvas');
+            if (!canvas || !raceState.popoutOpen) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                canvas.width = Math.floor(rect.width); canvas.height = Math.floor(rect.height);
+            }
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            if (trackState.points.length === 0) {
+                ctx.fillStyle = '#52525b'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+                ctx.fillText('PRESS START TO RECORD TRACK', w / 2, h / 2 + 3);
+                return;
+            }
+            let minX = trackState.x, maxX = trackState.x, minY = trackState.y, maxY = trackState.y;
+            for (const p of trackState.points) {
+                if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+                if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+            }
+            const spanX = Math.max(maxX - minX, 40), spanY = Math.max(maxY - minY, 40);
+            const scale = Math.min((w - 32) / spanX, (h - 32) / spanY);
+            const offsetX = w / 2 - ((minX + maxX) / 2) * scale;
+            const offsetY = h / 2 - ((minY + maxY) / 2) * scale;
+            ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+            trackState.points.forEach((p, i) => {
+                const px = p.x * scale + offsetX, py = p.y * scale + offsetY;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            ctx.fillStyle = '#f43f5e';
+            for (const c of trackState.crashes) {
+                ctx.beginPath(); ctx.arc(c.x * scale + offsetX, c.y * scale + offsetY, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(trackState.x * scale + offsetX, trackState.y * scale + offsetY, 3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // --- Inisialisasi 10 LED Shift Lights ---
+        const f1LedsContainer = document.getElementById('f1-leds');
+        for (let i = 0; i < 10; i++) {
+            const led = document.createElement('div');
+            led.className = 'h-2.5 flex-1 rounded-full bg-zinc-800/80 transition-all duration-75';
+            led.id = `f1-led-${i}`;
+            f1LedsContainer.appendChild(led);
+        }
+
+        const telemetryHistory = {
+            throttle: new Array(100).fill(0),
+            brake: new Array(100).fill(0),
+            steer: new Array(100).fill(0)
+        };
+
+        // --- Animasi Welcome & Shutdown ---
         function triggerBootSequence() {
-            const hud = document.getElementById('hud-f1');
             const scanline = document.getElementById('f1-boot-scanline');
             const overlay = document.getElementById('f1-boot-overlay');
             const welcomeLine = document.getElementById('f1-welcome-line');
             const welcomeSub = document.getElementById('f1-welcome-sub');
             const welcomeContent = document.getElementById('f1-welcome-content');
-            const welcomeLetters = document.querySelectorAll('.welcome-letter');
-            if (!hud) return;
+            const shutdownOverlay = document.getElementById('f1-shutdown-overlay');
 
-            state.isBooting = true; state.bootStart = performance.now();
+            state.isBooting = true;
+            state.bootStart = performance.now();
             playWelcomeSound();
 
-            const shutdownOverlay = document.getElementById('f1-shutdown-overlay');
             if (shutdownOverlay) { shutdownOverlay.style.opacity = '0'; shutdownOverlay.classList.add('hidden'); }
-
-            hud.classList.remove('hud-power-off', 'hud-powering-off', 'hud-booting');
-            void hud.offsetWidth; hud.classList.add('hud-booting');
+            hudF1.classList.remove('hud-power-off', 'hud-powering-off', 'hud-booting');
+            void hudF1.offsetWidth;
+            hudF1.classList.add('hud-booting');
 
             if (overlay) { overlay.style.opacity = '1'; overlay.classList.remove('hidden'); }
             if (welcomeContent) welcomeContent.classList.remove('outro');
-            welcomeLetters.forEach(l => { l.classList.remove('animate'); void l.offsetWidth; l.classList.add('animate'); });
+            document.querySelectorAll('.welcome-letter').forEach(l => {
+                l.classList.remove('animate'); void l.offsetWidth; l.classList.add('animate');
+            });
             if (welcomeLine) { welcomeLine.style.width = '0px'; setTimeout(() => { welcomeLine.style.width = '140px'; }, 120); }
             if (welcomeSub) { welcomeSub.style.opacity = '0'; setTimeout(() => { welcomeSub.style.opacity = '1'; }, 180); }
             if (scanline) { scanline.classList.remove('active'); void scanline.offsetWidth; scanline.classList.add('active'); }
         }
 
         function triggerShutdownSequence() {
-            const hud = document.getElementById('hud-f1');
             const overlay = document.getElementById('f1-boot-overlay');
             const shutdownOverlay = document.getElementById('f1-shutdown-overlay');
-            if (!hud) return;
-
-            state.isGas = false; state.isBooting = false;
+            state.isBooting = false;
             state.throttle = 0; state.brake = 0; state.rpm = 0;
             playShutdownSound();
-
             if (overlay) { overlay.style.opacity = '0'; overlay.classList.add('hidden'); }
-            hud.classList.remove('hud-booting', 'hud-power-off', 'hud-powering-off');
-            void hud.offsetWidth; hud.classList.add('hud-powering-off');
-
+            hudF1.classList.remove('hud-booting', 'hud-power-off', 'hud-powering-off');
+            void hudF1.offsetWidth;
+            hudF1.classList.add('hud-powering-off');
             if (shutdownOverlay) {
                 shutdownOverlay.classList.remove('hidden');
                 requestAnimationFrame(() => { shutdownOverlay.style.opacity = '1'; });
@@ -608,159 +932,24 @@
                     if (!state.engine) {
                         shutdownOverlay.style.opacity = '0';
                         setTimeout(() => { if (!state.engine) shutdownOverlay.classList.add('hidden'); }, 450);
-                        hud.classList.remove('hud-powering-off'); hud.classList.add('hud-power-off');
+                        hudF1.classList.remove('hud-powering-off');
+                        hudF1.classList.add('hud-power-off');
                     }
                 }, 900);
             }
         }
 
-        // --- Format Waktu & Track Map ---
-        function getCompassLabel(deg) {
-            const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-            return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
-        }
-        function formatTime(ms) {
-            const t = Math.max(0, Math.floor(ms));
-            return `${String(Math.floor(t / 60000)).padStart(2, '0')}:${String(Math.floor((t % 60000) / 1000)).padStart(2, '0')}.${String(t % 1000).padStart(3, '0')}`;
-        }
-        function updateCompassUI() {
-            let deg = trackState.useExternalHeading ? trackState.externalHeadingDeg : ((trackState.heading + Math.PI / 2) * 180 / Math.PI);
-            deg = ((deg % 360) + 360) % 360;
-            const d = document.getElementById('map-compass-dir'), g = document.getElementById('map-compass-deg');
-            if (d) d.innerText = getCompassLabel(deg);
-            if (g) g.innerText = `${Math.round(deg)}°`;
-        }
-        function recordLap() {
-            if (!raceState.running) return;
-            const lapTime = raceState.elapsed - raceState.lapStartElapsed;
-            raceState.lapStartElapsed = raceState.elapsed;
-            raceState.laps.unshift({ num: raceState.laps.length + 1, time: lapTime });
-            if (raceState.bestLap === null || lapTime < raceState.bestLap) {
-                raceState.bestLap = lapTime;
-                document.getElementById('rec-best').innerText = formatTime(raceState.bestLap);
-            }
-            renderLaps();
-        }
-        function renderLaps() {
-            const list = document.getElementById('rec-laps-list');
-            if (!list) return;
-            if (raceState.laps.length === 0) { list.innerHTML = '<span class="text-zinc-500 text-center my-auto">Belum ada lap</span>'; return; }
-            list.innerHTML = raceState.laps.slice(0, 5).map(l => `<div class="flex justify-between ${l.time === raceState.bestLap ? 'text-purple-400 font-bold' : 'text-zinc-300'}"><span>L${l.num}</span><span>${formatTime(l.time)}</span></div>`).join('');
-        }
-        function toggleUnifiedRecord() {
-            const btn = document.getElementById('btn-rec-start'), badge = document.getElementById('rec-status-badge'), summary = document.getElementById('map-summary');
-            if (!raceState.running) {
-                raceState.running = true; raceState.startTime = performance.now() - raceState.elapsed; trackState.recording = true;
-                if (summary) summary.classList.add('hidden');
-                if (btn) { btn.innerText = 'STOP'; btn.className = 'flex-1 px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 text-[10px] font-bold transition-all'; }
-                if (badge) { badge.innerText = 'REC'; badge.className = 'text-[8px] font-bold tracking-widest text-rose-500 animate-pulse'; }
+        function resolveServerGear() {
+            const g = Math.max(0, Math.floor(Number(state.rawGear) || 0));
+            if (g > 0) {
+                state.reverseLatched = false;
+                state.gear = String(g);
             } else {
-                raceState.running = false; trackState.recording = false;
-                if (btn) { btn.innerText = 'START'; btn.className = 'flex-1 px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 text-[10px] font-bold transition-all'; }
-                if (badge) { badge.innerText = 'STOPPED'; badge.className = 'text-[8px] font-bold tracking-widest text-amber-400'; }
-                if (summary) {
-                    document.getElementById('map-sum-dist').innerText = `${Math.round(trackState.distance)}m`;
-                    document.getElementById('map-sum-top').innerText = `${Math.round(Math.max(raceState.topSpeed, trackState.maxSpeed))} KPH`;
-                    document.getElementById('map-sum-hit').innerText = trackState.crashes.length;
-                    summary.classList.remove('hidden');
-                }
+                if (state.speedMs >= 0.6) state.reverseLatched = true;
+                else if (state.speedMs < 0.2) state.reverseLatched = false;
+                state.gear = state.reverseLatched ? 'R' : 'N';
             }
         }
-        function resetUnifiedRecord() {
-            raceState.running = false; raceState.elapsed = 0; raceState.lapStartElapsed = 0; raceState.bestLap = null; raceState.topSpeed = 0; raceState.laps = [];
-            trackState.recording = false; trackState.x = 0; trackState.y = 0; trackState.heading = -Math.PI / 2; trackState.points = []; trackState.crashes = []; trackState.distance = 0; trackState.maxSpeed = 0; trackState.health = 100; trackState.lastHealth = 100;
-            document.getElementById('rec-timer').innerText = '00:00.000'; document.getElementById('rec-best').innerText = '--:--.---'; document.getElementById('rec-top-speed').innerText = '0 KPH';
-            document.getElementById('map-summary').classList.add('hidden');
-            updateDamageUI(); renderLaps(); drawTrackMap();
-        }
-        function registerCrash(damageAmount) {
-            trackState.crashes.push({ x: trackState.x, y: trackState.y, dmg: damageAmount });
-            trackState.flashTimer = 45;
-            const hud = document.getElementById('hud-f1'), flash = document.getElementById('f1-impact-flash');
-            if (hud) { hud.classList.remove('hud-shake'); void hud.offsetWidth; hud.classList.add('hud-shake'); }
-            if (flash) { flash.style.opacity = '1'; setTimeout(() => { flash.style.opacity = '0'; }, 140); }
-            updateDamageUI();
-        }
-        function updateDamageUI() {
-            const hp = Math.round(trackState.health);
-            const hpText = document.getElementById('map-hp-text'), hpBar = document.getElementById('map-hp-bar'), hitCount = document.getElementById('map-hit-count');
-            if (hpText) { hpText.innerText = `${hp}%`; hpText.className = hp > 60 ? 'text-emerald-400' : (hp > 30 ? 'text-amber-400' : 'text-rose-500'); }
-            if (hpBar) { hpBar.style.width = `${hp}%`; hpBar.className = `h-full transition-all duration-150 ${hp > 60 ? 'bg-emerald-400' : (hp > 30 ? 'bg-amber-400' : 'bg-rose-500')}`; }
-            if (hitCount) hitCount.innerText = trackState.crashes.length;
-            const d1 = document.getElementById('distort-lvl-1'), d2 = document.getElementById('distort-lvl-2'), d3 = document.getElementById('distort-lvl-3');
-            if (d1) d1.classList.toggle('active', hp <= 80);
-            if (d2) d2.classList.toggle('active', hp <= 55);
-            if (d3) d3.classList.toggle('active', hp <= 30);
-            drawProceduralCracks(hp);
-        }
-        function createSeededRandom(seed) {
-            let s = seed % 2147483647; if (s <= 0) s += 2147483646;
-            return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-        }
-        function drawCrackCluster(ctx, w, h, cx, cy, seed, intensity) {
-            const rand = createSeededRandom(seed), rays = Math.floor(6 + intensity * 8);
-            for (let i = 0; i < rays; i++) {
-                let angle = (i / rays) * Math.PI * 2 + (rand() - 0.5) * 0.28, x = cx, y = cy;
-                const maxDist = (Math.max(w, h) * (0.22 + rand() * 0.45)) * Math.min(1, intensity + 0.2), steps = Math.floor(6 + rand() * 7);
-                const segPts = [{ x, y }];
-                for (let s = 1; s <= steps; s++) {
-                    const d = (maxDist / steps) * (0.75 + rand() * 0.5);
-                    angle += (rand() - 0.5) * 0.12; x += Math.cos(angle) * d; y += Math.sin(angle) * d;
-                    segPts.push({ x, y });
-                }
-                const drawPath = (ox, oy, color, width) => {
-                    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width;
-                    segPts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x + ox, p.y + oy); else ctx.lineTo(p.x + ox, p.y + oy); });
-                    ctx.stroke();
-                };
-                drawPath(0.5, 0.6, 'rgba(0,0,0,0.42)', 0.75);
-                drawPath(-0.25, -0.25, 'rgba(186,230,253,0.42)', 0.32);
-                drawPath(0, 0, 'rgba(255,255,255,0.55)', 0.22);
-            }
-        }
-        function drawProceduralCracks(hp) {
-            const canvas = document.getElementById('f1-crack-canvas'); if (!canvas) return;
-            const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
-            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) { canvas.width = Math.floor(rect.width); canvas.height = Math.floor(rect.height); }
-            const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (hp <= 80) drawCrackCluster(ctx, canvas.width, canvas.height, canvas.width * 0.16, canvas.height * 0.22, 101, 0.35);
-            if (hp <= 55) drawCrackCluster(ctx, canvas.width, canvas.height, canvas.width * 0.82, canvas.height * 0.28, 202, 0.55);
-            if (hp <= 30) drawCrackCluster(ctx, canvas.width, canvas.height, canvas.width * 0.49, canvas.height * 0.48, 303, 0.85);
-        }
-        function drawTrackMap() {
-            const canvas = document.getElementById('f1-track-canvas');
-            if (!canvas || !raceState.popoutOpen) return;
-            const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
-            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) { canvas.width = Math.floor(rect.width); canvas.height = Math.floor(rect.height); }
-            const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
-            if (trackState.points.length === 0) { ctx.fillStyle = '#52525b'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillText('PRESS START TO RECORD TRACK', w / 2, h / 2 + 3); return; }
-            let minX = trackState.x, maxX = trackState.x, minY = trackState.y, maxY = trackState.y;
-            for (const p of trackState.points) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; }
-            const scale = Math.min((w - 32) / Math.max(maxX - minX, 40), (h - 32) / Math.max(maxY - minY, 40));
-            const ox = w / 2 - ((minX + maxX) / 2) * scale, oy = h / 2 - ((minY + maxY) / 2) * scale;
-            ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-            trackState.points.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x * scale + ox, p.y * scale + oy); else ctx.lineTo(p.x * scale + ox, p.y * scale + oy); });
-            ctx.stroke();
-            ctx.fillStyle = '#f43f5e'; trackState.crashes.forEach(c => { ctx.beginPath(); ctx.arc(c.x * scale + ox, c.y * scale + oy, 3.5, 0, Math.PI * 2); ctx.fill(); });
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(trackState.x * scale + ox, trackState.y * scale + oy, 3, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // --- Keyboard Fallback ---
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'F5') { e.preventDefault(); toggleCursorMode(); return; }
-            const k = e.key.toLowerCase();
-            if (k === 'w' || e.key === 'ArrowUp') state.isGas = true;
-            if (k === 's' || e.key === 'ArrowDown' || e.code === 'Space') state.isBrake = true;
-            if (k === 'a' || e.key === 'ArrowLeft') state.isLeft = true;
-            if (k === 'd' || e.key === 'ArrowRight') state.isRight = true;
-        });
-        window.addEventListener('keyup', (e) => {
-            const k = e.key.toLowerCase();
-            if (k === 'w' || e.key === 'ArrowUp') state.isGas = false;
-            if (k === 's' || e.key === 'ArrowDown' || e.code === 'Space') state.isBrake = false;
-            if (k === 'a' || e.key === 'ArrowLeft') state.isLeft = false;
-            if (k === 'd' || e.key === 'ArrowRight') state.isRight = false;
-        });
 
         function calculateGearAndRpm() {
             if (!state.engine) { state.gear = 'N'; state.rpm = 0; return; }
@@ -778,221 +967,204 @@
 
         function updateUI() {
             const speedInt = Math.round(Math.abs(state.speed));
-            const speedEl = document.getElementById('f1-speed'), speedBox = document.getElementById('f1-speed-box'), gearEl = document.getElementById('f1-gear');
+            const speedEl = document.getElementById('f1-speed');
+            const speedBox = document.getElementById('f1-speed-box');
+            const gearEl = document.getElementById('f1-gear');
             const isRedline = state.engine && state.rpm >= 0.88;
-            if (speedEl) {
-                speedEl.innerText = String(speedInt).padStart(3, '0');
-                speedEl.classList.toggle('speed-redline', isRedline);
-                speedEl.classList.toggle('text-white', !isRedline);
+
+            speedEl.innerText = String(speedInt).padStart(3, '0');
+            if (isRedline) {
+                speedEl.classList.add('speed-redline'); speedEl.classList.remove('text-white');
+                speedBox.classList.add('border-red-500/80', 'bg-red-950/40', 'shadow-[0_0_20px_rgba(239,68,68,0.45)]');
+                speedBox.classList.remove('border-zinc-800/80', 'bg-zinc-900/60');
+            } else {
+                speedEl.classList.remove('speed-redline'); speedEl.classList.add('text-white');
+                speedBox.classList.remove('border-red-500/80', 'bg-red-950/40', 'shadow-[0_0_20px_rgba(239,68,68,0.45)]');
+                speedBox.classList.add('border-zinc-800/80', 'bg-zinc-900/60');
             }
-            if (speedBox) {
-                speedBox.classList.toggle('border-red-500/80', isRedline);
-                speedBox.classList.toggle('bg-red-950/40', isRedline);
-                speedBox.classList.toggle('border-zinc-800/80', !isRedline);
-                speedBox.classList.toggle('bg-zinc-900/60', !isRedline);
-            }
-            if (gearEl) {
-                gearEl.innerText = state.gear;
-                gearEl.className = state.gear === 'R'
-                    ? 'font-racing text-5xl font-bold text-rose-500 leading-none drop-shadow-[0_0_12px_rgba(244,63,94,0.5)]'
-                    : 'font-racing text-5xl font-bold text-amber-400 leading-none drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]';
-            }
-            document.getElementById('f1-fuel-text').innerText = `${state.fuel}%`;
-            document.getElementById('f1-rpm-val').innerText = `${(state.rpm * 15).toFixed(1)}k`;
+
+            gearEl.innerText = state.gear;
+            gearEl.className = state.gear === 'R'
+                ? 'font-racing text-5xl font-bold text-rose-500 leading-none drop-shadow-[0_0_12px_rgba(244,63,94,0.5)]'
+                : 'font-racing text-5xl font-bold text-amber-400 leading-none drop-shadow-[0_0_12px_rgba(251,191,36,0.4)]';
+
+            document.getElementById('f1-fuel-text').innerText = `${Math.round(state.fuel)}%`;
+            document.getElementById('f1-rpm-val').innerText = `${(state.rpm * 9).toFixed(1)}k`;
+            document.getElementById('f1-belt').className = `w-2 h-2 rounded-full ${state.belt ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e] ' + (state.engine ? 'animate-pulse' : '')}`;
+            document.getElementById('f1-light').className = `w-2 h-2 rounded-full ${state.light ? (state.lightsLevel === 2 ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]' : 'bg-amber-400 shadow-[0_0_8px_#fbbf24]') : 'bg-zinc-700'}`;
+
             const drsActive = state.speed > 180 && state.throttle > 0.5;
             document.getElementById('f1-drs').className = drsActive
-                ? 'text-[9px] font-extrabold tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.4)] transition-all'
-                : 'text-[9px] font-extrabold tracking-widest px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500 border border-zinc-700 transition-all';
-            document.getElementById('f1-belt').className = `w-2 h-2 rounded-full ${state.belt ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-500 shadow-[0_0_8px_#f43f5e] ' + (state.engine ? 'animate-pulse' : '')}`;
-            document.getElementById('f1-light').className = `w-2 h-2 rounded-full ${state.light ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24]' : 'bg-zinc-700'}`;
+                ? 'text-[8px] font-extrabold tracking-widest px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.4)] transition-all'
+                : 'text-[8px] font-extrabold tracking-widest px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500 border border-zinc-700 transition-all';
+
             const activeLeds = Math.round(state.rpm * 10);
             for (let i = 0; i < 10; i++) {
-                const led = document.getElementById(`f1-led-${i}`); if (!led) continue;
-                led.className = i < activeLeds
-                    ? (i < 4 ? 'h-2.5 flex-1 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]' : (i < 7 ? 'h-2.5 flex-1 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]' : 'h-2.5 flex-1 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]'))
-                    : 'h-2.5 flex-1 rounded-full bg-zinc-800/80';
+                const led = document.getElementById(`f1-led-${i}`);
+                if (!led) continue;
+                if (i < activeLeds) {
+                    if (i < 4) led.className = 'h-2.5 flex-1 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+                    else if (i < 7) led.className = 'h-2.5 flex-1 rounded-full bg-rose-500 shadow-[0_0_10px_#f43f5e]';
+                    else led.className = 'h-2.5 flex-1 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6]';
+                } else {
+                    led.className = 'h-2.5 flex-1 rounded-full bg-zinc-800/80';
+                }
             }
         }
 
+        // Render Grafik Telemetri Penuh (Mentok Atas & Bawah)
         function drawF1Telemetry() {
-            const canvas = document.getElementById('f1-telemetry-canvas'); if (!canvas) return;
-            const rect = canvas.getBoundingClientRect(); if (!rect.width || !rect.height) return;
-            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) { canvas.width = Math.floor(rect.width); canvas.height = Math.floor(rect.height); }
-            const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
-            ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-            const drawLine = (data, color, fill) => {
+            const canvas = document.getElementById('f1-telemetry-canvas');
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                canvas.width = Math.floor(rect.width); canvas.height = Math.floor(rect.height);
+            }
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+            const drawLine = (data, color, fillColor) => {
                 ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
                 const step = w / (data.length - 1);
-                data.forEach((v, i) => {
+                for (let i = 0; i < data.length; i++) {
                     const x = i * step;
-                    const y = h - 1 - (Math.min(1, Math.max(0, v)) * (h - 2));
+                    const y = h - (data[i] * h);
                     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-                });
+                }
                 ctx.stroke();
-                if (fill) { ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+                if (fillColor) { ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fillStyle = fillColor; ctx.fill(); }
             };
-            drawLine(telemetryHistory.throttle, '#34d399', 'rgba(52,211,153,0.12)');
-            drawLine(telemetryHistory.brake, '#f43f5e', 'rgba(244,63,94,0.12)');
+
+            drawLine(telemetryHistory.throttle, '#34d399', 'rgba(52, 211, 153, 0.14)');
+            drawLine(telemetryHistory.brake, '#f43f5e', 'rgba(244, 63, 94, 0.14)');
+
             ctx.beginPath(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
             const step = w / (telemetryHistory.steer.length - 1);
-            telemetryHistory.steer.forEach((v, i) => {
+            for (let i = 0; i < telemetryHistory.steer.length; i++) {
                 const x = i * step;
-                const y = (h / 2) - (Math.min(1, Math.max(-1, v)) * ((h / 2) - 1));
+                const y = (h / 2) - (telemetryHistory.steer[i] * (h / 2));
                 if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            });
+            }
             ctx.stroke();
         }
 
+        // --- Animation Loop ---
         function loop() {
             if (state.isBooting) {
-                const t = Math.min((performance.now() - state.bootStart) / 1750, 1);
+                const elapsed = performance.now() - state.bootStart;
+                const t = Math.min(elapsed / 1750, 1);
                 const sweep = Math.sin(t * Math.PI);
-                state.rpm = sweep; state.speed = Math.round(sweep * 320); state.throttle = sweep * 0.9; state.brake = t > 0.5 ? sweep * 0.6 : 0;
+                state.rpm = sweep;
+                state.speed = Math.round(sweep * 320);
+                state.throttle = sweep * 0.9;
+                state.brake = (t > 0.5) ? sweep * 0.6 : 0;
+
                 if (t > 0.72) {
-                    const wc = document.getElementById('f1-welcome-content'); if (wc && !wc.classList.contains('outro')) wc.classList.add('outro');
-                    const ov = document.getElementById('f1-boot-overlay'); if (ov) ov.style.opacity = String(Math.max(0, 1 - ((t - 0.72) / 0.28)));
+                    const wc = document.getElementById('f1-welcome-content');
+                    if (wc && !wc.classList.contains('outro')) wc.classList.add('outro');
+                    const ov = document.getElementById('f1-boot-overlay');
+                    if (ov) ov.style.opacity = String(Math.max(0, 1 - ((t - 0.72) / 0.28)));
                 }
                 if (t >= 1) {
-                    state.isBooting = false; state.speed = 0; state.rpm = 0.12; state.throttle = 0; state.brake = 0;
-                    const ov = document.getElementById('f1-boot-overlay'); if (ov) { ov.style.opacity = '0'; ov.classList.add('hidden'); }
-                    const hud = document.getElementById('hud-f1'); if (hud) hud.classList.remove('hud-booting');
+                    state.isBooting = false;
+                    if (!state.externalMode) { state.speed = 0; state.rpm = 0.12; }
+                    state.throttle = 0; state.brake = 0;
+                    const wc = document.getElementById('f1-welcome-content');
+                    if (wc) wc.classList.remove('outro');
+                    hudF1.classList.remove('hud-booting');
+                    const ov = document.getElementById('f1-boot-overlay');
+                    if (ov) { ov.style.opacity = '0'; ov.classList.add('hidden'); }
                 }
-            } else if (!state.externalMode) {
-                const targetThr = (state.isGas && state.engine) ? 1 : 0;
-                const targetBrk = state.isBrake ? 1 : 0;
-                const targetSteer = state.isRight ? 1 : (state.isLeft ? -1 : 0);
-                state.throttle += (targetThr - state.throttle) * 0.25;
-                state.brake += (targetBrk - state.brake) * 0.3;
-                state.steer += (targetSteer - state.steer) * 0.2;
-                if (state.isGas && state.engine) state.speed = Math.min(320, state.speed + 1.8);
-                if (state.isBrake && state.engine) { if (state.speed > 0) state.speed = Math.max(0, state.speed - 3.0); else state.speed = Math.max(-45, state.speed - 1.1); }
-                else if (!state.isGas) { if (state.speed > 0) state.speed = Math.max(0, state.speed - 0.6); else if (state.speed < 0) state.speed = Math.min(0, state.speed + 0.6); }
-                calculateGearAndRpm();
             } else {
-                // Mode eksternal: telemetri murni dari tombol keyboard (W, A, S, D, Spasi)
+                // Telemetri murni dari tombol keyboard (W, S/Spasi, A, D)
                 const targetThr = (state.isGas && state.engine) ? 1 : 0;
                 const targetBrk = state.isBrake ? 1 : 0;
                 const targetSteer = state.isRight ? 1 : (state.isLeft ? -1 : 0);
                 state.throttle += (targetThr - state.throttle) * 0.28;
                 state.brake += (targetBrk - state.brake) * 0.32;
                 state.steer += (targetSteer - state.steer) * 0.32;
+
+                // Hanya jalankan fisika lokal jika belum ada data dari server FiveM
+                if (!state.externalMode) {
+                    if (state.isGas && state.engine) state.speed = Math.min(320, state.speed + 1.8);
+                    if (state.isBrake && state.engine) {
+                        if (state.speed > 0) state.speed = Math.max(0, state.speed - 3.0);
+                        else state.speed = Math.max(-45, state.speed - 1.1);
+                    } else if (!state.isGas) {
+                        if (state.speed > 0) state.speed = Math.max(0, state.speed - 0.6);
+                        else if (state.speed < 0) state.speed = Math.min(0, state.speed + 0.6);
+                    }
+                    calculateGearAndRpm();
+                }
             }
 
             updateUI();
+
+            if (!state.isBooting && state.engine && !state.belt) {
+                const now = performance.now();
+                const interval = state.speed > 30 ? 1800 : 2800;
+                if (now - lastBeltBeep > interval) { lastBeltBeep = now; playBeltSound(false); }
+            }
+
             telemetryHistory.throttle.push(state.throttle); telemetryHistory.throttle.shift();
             telemetryHistory.brake.push(state.brake); telemetryHistory.brake.shift();
             telemetryHistory.steer.push(state.steer); telemetryHistory.steer.shift();
+
             document.getElementById('f1-thr-bar').style.height = `${Math.round(state.throttle * 100)}%`;
             document.getElementById('f1-brk-bar').style.height = `${Math.round(state.brake * 100)}%`;
-            const steerPct = Math.abs(state.steer) * 50, steerBar = document.getElementById('f1-steer-bar');
-            steerBar.style.width = `${steerPct}%`; steerBar.style.left = state.steer >= 0 ? '50%' : `${50 - steerPct}%`;
+            const steerPct = Math.abs(state.steer) * 50;
+            const steerBar = document.getElementById('f1-steer-bar');
+            steerBar.style.width = `${steerPct}%`;
+            steerBar.style.left = state.steer >= 0 ? '50%' : `${50 - steerPct}%`;
 
             if (raceState.running) {
                 raceState.elapsed = performance.now() - raceState.startTime;
                 document.getElementById('rec-timer').innerText = formatTime(raceState.elapsed - raceState.lapStartElapsed);
-                if (Math.abs(state.speed) > raceState.topSpeed) { raceState.topSpeed = Math.abs(state.speed); document.getElementById('rec-top-speed').innerText = `${Math.round(raceState.topSpeed)} KPH`; }
+                if (state.speed > raceState.topSpeed) {
+                    raceState.topSpeed = state.speed;
+                    document.getElementById('rec-top-speed').innerText = `${Math.round(raceState.topSpeed)} KPH`;
+                }
+                if (state.speed > raceState.lapTopSpeed) raceState.lapTopSpeed = state.speed;
             }
-            if (trackState.flashTimer > 0) { document.getElementById('map-crash-flash').classList.remove('hidden'); trackState.flashTimer--; }
-            else { document.getElementById('map-crash-flash').classList.add('hidden'); }
 
             drawF1Telemetry();
+
+            if (trackState.recording && Math.abs(state.speed) > 2) {
+                const dist = state.speed * 0.018;
+                trackState.distance += Math.abs(dist) * 0.4;
+                if (Math.abs(state.speed) > trackState.maxSpeed) trackState.maxSpeed = Math.abs(state.speed);
+                if (trackState.useExternalHeading) {
+                    trackState.heading = (trackState.externalHeadingDeg * Math.PI / 180) - (Math.PI / 2);
+                } else {
+                    const speedFactor = 1 / (1 + (Math.abs(state.speed) / 110));
+                    trackState.heading += state.steer * 0.065 * speedFactor * (state.speed >= 0 ? 1 : -1);
+                }
+                trackState.x += Math.cos(trackState.heading) * dist;
+                trackState.y += Math.sin(trackState.heading) * dist;
+                const last = trackState.points[trackState.points.length - 1];
+                if (!last || (trackState.x - last.x) ** 2 + (trackState.y - last.y) ** 2 > 4) {
+                    trackState.points.push({ x: trackState.x, y: trackState.y });
+                }
+            }
+
+            const flashEl = document.getElementById('map-crash-flash');
+            if (flashEl) {
+                if (trackState.flashTimer > 0) { flashEl.classList.remove('hidden'); trackState.flashTimer--; }
+                else flashEl.classList.add('hidden');
+            }
+
             updateCompassUI();
             drawTrackMap();
             requestAnimationFrame(loop);
         }
 
-        // --- API GLOBAL SERVER FIVEM ---
-        const SPEED_FACTORS = { 0: 3.6, 1: 2.236936, 2: 1.943844 };
-        const SPEED_UNITS = { 0: 'KM/H', 1: 'MPH', 2: 'KTS' };
-        let currentSpeedMode = 0, serverGearRaw = 0, reverseLatched = false, healthSeen = false;
-        let prevSpeedMs = 0, lastSpeedUpdate = performance.now();
-
-        function toBool(v) {
-            if (typeof v === 'string') { const t = v.trim().toLowerCase(); return !(t === '' || t === 'false' || t === '0' || t === 'off'); }
-            return !!v;
-        }
-        function resolveServerGear() {
-            if (serverGearRaw > 0) { reverseLatched = false; return String(serverGearRaw); }
-            if (prevSpeedMs >= 0.6) reverseLatched = true;
-            else if (prevSpeedMs < 0.2) reverseLatched = false;
-            return reverseLatched ? 'R' : 'N';
-        }
-
-        window.setEngine = function (on) {
-            state.externalMode = true;
-            const was = state.engine;
-            state.engine = toBool(on);
-            if (state.engine && !was) triggerBootSequence();
-            if (!state.engine && was) triggerShutdownSequence();
-            updateUI();
-        };
-        window.setSpeed = function (speedMs) {
-            state.externalMode = true;
-            const rawMs = Math.abs(Number(speedMs) || 0);
-            const now = performance.now();
-            const dt = (now - lastSpeedUpdate) / 1000;
-
-            // Jika server sudah mengirim kecepatan nyata saat boot, langsung akhiri animasi boot
-            if (state.isBooting && rawMs > 1.5) {
-                state.isBooting = false;
-                const ov = document.getElementById('f1-boot-overlay');
-                if (ov) { ov.style.opacity = '0'; ov.classList.add('hidden'); }
-                const hud = document.getElementById('hud-f1');
-                if (hud) hud.classList.remove('hud-booting');
-            }
-
-            state.speed = rawMs * (SPEED_FACTORS[currentSpeedMode] || 3.6);
-            if (serverGearRaw === 0) state.gear = resolveServerGear();
-            prevSpeedMs = rawMs;
-            lastSpeedUpdate = now;
-            updateUI();
-        };
-        window.setRPM = function (rpm) {
-            state.externalMode = true;
-            const n = Number(rpm) || 0;
-            state.rpm = Math.min(1, Math.max(0, n > 1.5 ? n / 9000 : n));
-            updateUI();
-        };
-        window.setFuel = function (fuel) {
-            state.externalMode = true;
-            state.fuel = Math.round(Math.min(1, Math.max(0, Number(fuel) || 0)) * 100);
-            updateUI();
-        };
-        window.setHealth = function (health) {
-            state.externalMode = true;
-            const newHp = Math.min(1, Math.max(0, Number(health) || 0)) * 100;
-            if (healthSeen && newHp < trackState.lastHealth - 1.5) registerCrash(Math.round(trackState.lastHealth - newHp));
-            healthSeen = true; trackState.health = newHp; trackState.lastHealth = newHp;
-            updateDamageUI();
-        };
-        window.setGear = function (gear) {
-            state.externalMode = true;
-            serverGearRaw = Math.max(0, Math.floor(Number(gear) || 0));
-            state.gear = resolveServerGear();
-            updateUI();
-        };
-        window.setHeadlights = function (level) { state.externalMode = true; state.light = Number(level) > 0; updateUI(); };
-        window.setSeatbelts = function (on) { state.externalMode = true; state.belt = toBool(on); updateUI(); };
-        window.setSpeedMode = function (mode) {
-            currentSpeedMode = SPEED_FACTORS[mode] ? Number(mode) : 0;
-            const u = document.getElementById('f1-speed-unit');
-            if (u) u.innerText = SPEED_UNITS[currentSpeedMode] || 'KM/H';
-        };
-        window.setOdometer = function () {};
-        window.setLeftIndicator = function () {};
-        window.setRightIndicator = function () {};
-        window.setSteer = function (val) {
-            state.externalMode = true;
-            state.steer = Math.min(1, Math.max(-1, Number(val) || 0));
-        };
-        window.setSteering = window.setSteer;
-        window.setVisible = function (v) { hudWrapper.style.display = toBool(v) ? '' : 'none'; };
-
-        // Debug panel otomatis jika URL berisi ?debug
-        if (/[?&]debug\b/.test(location.search)) {
-        }
-
-        // --- Keyboard Fallback (Selalu aktif, di luar blok debug) ---
+        // --- Keyboard Listener Tunggal (W, A, S, D, Spasi, F5) ---
         window.addEventListener('keydown', (e) => {
             if (e.key === 'F5') { e.preventDefault(); toggleCursorMode(); return; }
             const k = e.key.toLowerCase();
@@ -1007,6 +1179,132 @@
             if (k === 's' || e.key === 'ArrowDown' || e.code === 'Space') state.isBrake = false;
             if (k === 'a' || e.key === 'ArrowLeft') state.isLeft = false;
             if (k === 'd' || e.key === 'ArrowRight') state.isRight = false;
+        });
+
+        // --- API Global Server FiveM ---
+        window.setEngine = function(on) {
+            const was = state.engine;
+            state.engine = toBool(on);
+            state.externalMode = true;
+            if (state.engine && !was) triggerBootSequence();
+            if (!state.engine && was) triggerShutdownSequence();
+            updateUI();
+        };
+
+        window.setSpeed = function(speedMs) {
+            state.externalMode = true;
+            const rawMs = Math.abs(Number(speedMs) || 0);
+            state.speedMs = rawMs;
+            const sc = SCALES[state.speedMode] || SCALES[0];
+            state.speed = rawMs * sc.factor;
+            if (rawMs > 1.5 && state.isBooting) {
+                state.isBooting = false;
+                hudF1.classList.remove('hud-booting');
+                const ov = document.getElementById('f1-boot-overlay');
+                if (ov) { ov.style.opacity = '0'; ov.classList.add('hidden'); }
+            }
+            resolveServerGear();
+            updateUI();
+        };
+
+        window.setRPM = function(rpm) {
+            state.externalMode = true;
+            const n = Number(rpm) || 0;
+            state.rpm = clamp01(n > 1.5 ? n / 9000 : n);
+            updateUI();
+        };
+
+        window.setFuel = function(fuel) {
+            state.externalMode = true;
+            state.fuel = clamp01(fuel) * 100;
+            updateUI();
+        };
+
+        window.setHealth = function(health) {
+            state.externalMode = true;
+            const newHp = clamp01(health) * 100;
+            if (state.healthSeen && trackState.lastHealth - newHp > 1.5) {
+                registerCrash(Math.round(trackState.lastHealth - newHp));
+            }
+            state.healthSeen = true;
+            trackState.health = newHp;
+            trackState.lastHealth = newHp;
+            updateDamageUI();
+        };
+
+        window.setGear = function(gear) {
+            state.externalMode = true;
+            state.rawGear = gear;
+            resolveServerGear();
+            updateUI();
+        };
+
+        window.setHeadlights = function(level) {
+            state.externalMode = true;
+            const lv = Number(level) || 0;
+            state.lightsLevel = lv;
+            state.light = lv > 0;
+            updateUI();
+        };
+
+        window.setLeftIndicator = function() {};
+        window.setRightIndicator = function() {};
+
+        window.setSeatbelts = function(on) {
+            state.externalMode = true;
+            const next = toBool(on);
+            if (next !== state.belt) playBeltSound(next);
+            state.belt = next;
+            updateUI();
+        };
+
+        window.setSpeedMode = function(mode) {
+            state.speedMode = SCALES[mode] ? Number(mode) : 0;
+            const sc = SCALES[state.speedMode];
+            document.getElementById('f1-speed-unit').innerText = sc.unit;
+            state.speed = state.speedMs * sc.factor;
+            updateUI();
+        };
+
+        window.setOdometer = function(distance) {
+            state.odometer = Math.max(0, Number(distance) || 0);
+        };
+
+        window.setVisible = function(visible) {
+            const v = toBool(visible);
+            hudWrapper.style.display = v ? '' : 'none';
+        };
+
+        window.setSteer = function(val) {
+            const n = Math.max(-1, Math.min(1, Number(val) || 0));
+            state.isLeft = n < -0.05;
+            state.isRight = n > 0.05;
+        };
+        window.setSteering = window.setSteer;
+
+        // Pembungkus try/catch agar aman dari error
+        const API_NAMES = ['setEngine', 'setSpeed', 'setRPM', 'setFuel', 'setHealth', 'setGear',
+            'setHeadlights', 'setLeftIndicator', 'setRightIndicator', 'setSeatbelts',
+            'setSpeedMode', 'setOdometer', 'setVisible', 'setSteer', 'setSteering'];
+
+        API_NAMES.forEach(name => {
+            const orig = window[name];
+            if (typeof orig === 'function') {
+                window[name] = function() {
+                    try { return orig.apply(this, arguments); } catch (e) {}
+                };
+            }
+        });
+
+        // Listener postMessage
+        window.addEventListener('message', (ev) => {
+            const d = ev.data;
+            if (!d || typeof d !== 'object') return;
+            const name = d.action || d.type || d.fn || d.name;
+            if (API_NAMES.includes(name) && typeof window[name] === 'function') {
+                const args = Array.isArray(d.args) ? d.args : [d.value !== undefined ? d.value : (d.state !== undefined ? d.state : d.data)];
+                window[name].apply(window, args);
+            }
         });
 
         updateUI();
